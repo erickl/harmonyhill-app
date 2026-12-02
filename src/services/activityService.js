@@ -260,28 +260,32 @@ export async function getStatusLogs(booking, activity, onError) {
     return await activityDao.getStatusLog(booking.id, activity.id, onError);
 }
 
-export async function setActivityStatus(booking, activity, newStatus, onError, writes = []) {
+async function addStatusLog(booking, activity, newStatus, onError, writes) {
     const commit = decideCommit(writes);
-
-
-    // Removed 20261030: if we create status change logs (below), then this might not be needed anymore
-    // if (ActivityStatus.Started.equals(newStatus)) {
-    //     // If activity is not delayed, set startingTime when starting activity
-    //     if (activity.startingTime === null || utils.isFuture(activity.startingTime)) {
-    //         updatedData["startingTime"] = utils.now();
-    //     }
-    // }
 
     const statusInfo = ActivityStatus.instance(newStatus);
 
-    const statusLogs = {
+    const statusLog = {
         name: newStatus,
-        code: statusInfo.code,
+        code: statusInfo ? statusInfo.code : -1,
     };
-    const statusUpdateResult = await activityDao.addStatusLog(booking.id, activity.id, statusLogs, onError, writes);
+
+    const statusUpdateResult = await activityDao.addStatusLog(booking.id, activity.id, statusLog, onError, writes);
     if (statusUpdateResult === false) return false;
 
-    const updatedData = { status: newStatus, statusCode: statusInfo.code };
+    if (commit) {
+        if ((await commitTx(writes, onError)) === false) return false;
+    }
+
+    return statusLog;
+}
+
+export async function setActivityStatus(booking, activity, newStatus, onError, writes = []) {
+    const commit = decideCommit(writes);
+
+    const statusLog = await addStatusLog(booking, activity, newStatus, onError, writes);
+
+    const updatedData = { status: newStatus, statusCode: statusLog.code };
     const result = await update(booking, activity, updatedData, onError, writes);
     if (result === false) return false;
 
@@ -315,6 +319,9 @@ export async function assignStaff(bookingId, activityId, userId, onError, writes
 
 export async function changeAssigneeStatus(accept, booking, activity, onError, writes = []) {
     const commit = decideCommit(writes);
+
+    const updateStatusResult = await addStatusLog(booking, activity, accept ? "staff confirmed" : "staff not confirmed", onError, writes);
+    if(updateStatusResult === false) return false;
 
     const dataUpdate = {
         assigneeAccept: accept,
@@ -517,6 +524,10 @@ function mapObject(data) {
         activity.reviewer = data.reviewer;
     }
 
+    if (utils.exists(data, "reviewedAt")) {
+        activity.reviewedAt = utils.isDate(data?.reviewedAt) ? utils.toFireStoreTime(data.reviewedAt) : null;
+    }
+
     return activity;
 }
 
@@ -569,6 +580,35 @@ export function validate(customer, data, isUpdate, onError, onWarning) {
     onError(null);
 
     return true;
+}
+
+export function canPeerReview(activity, status) {
+    if(utils.isEmpty(activity.reviewedAt)) {
+        return true;
+    }
+    //ActivityStatus.AwaitingReview.Status;
+
+    return false;
+}
+
+export async function peerReview(booking, activity, onError, writes = []) {
+    const commit = decideCommit(writes);
+
+    const updateStatusResult = await addStatusLog(booking, activity, "reviewed", onError, writes);
+    if(updateStatusResult === false) return false;
+
+    const dataUpdate = {
+        reviewedAt : utils.now(),
+    };
+
+    const updateResult = await update(booking, activity, dataUpdate, onError, writes);
+    if(updateResult === false) return false;
+
+    if (commit) {
+        if ((await commitTx(writes, onError)) === false) return false;
+    }
+
+    return updateResult;
 }
 
 /**
@@ -710,7 +750,7 @@ export async function getStatus(activity, activityInfo, onError) {
     }
 
     if(utils.isEmpty(activity.reviewedAt)) {
-        return ActivityStatus.AwaitingReview;
+        return ActivityStatus.AwaitingReview.withMessage(`by ${activity.reviewer}`);
     }
 
     if (activity.needsProvider === true && utils.isEmpty(activity.provider)) {
@@ -849,6 +889,8 @@ export function canReopenActivity(activity, status) {
 }
 
 export function canStartActivity(activity, status) {
+    if(utils.isEmpty(activity.reviewedAt)) return false;
+
     const isGoodToGo = ActivityStatus.GoodToGo.equals(status);
     if (!isGoodToGo) {
         return false;
@@ -859,6 +901,7 @@ export function canStartActivity(activity, status) {
 
 export function canCompleteActivity(activity, status, stillRequirePhotos, minibarCount) {
     if (!activity.startingAt) return false;
+    if(utils.isEmpty(activity.reviewedAt)) return false;
 
     const activityRequiresMinibarCount = requiresMinibarCount(activity, minibarCount);
     if (activityRequiresMinibarCount) {

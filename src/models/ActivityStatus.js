@@ -7,9 +7,11 @@ class ActivityStatus {
         "guest confirmed":            200,
         "details missing":            300,
         "awaiting review":            350, // a peer has to review the order input
+        "reviewed":                   351,
         "please book with provider":  400,
         "assign staff":               500,
         "staff not confirmed":        600,
+        "staff confirmed":            601,
         "good to go":                 700,
         "started":                    800,
         "overdue":                    1000,
@@ -40,7 +42,7 @@ class ActivityStatus {
             }
         }
 
-        this.message = utils.isEmpty(message) ? this.name : message;
+        //this.message = utils.isEmpty(message) ? this.name : `${message}`;
     }
 
     instance(value) {
@@ -58,6 +60,11 @@ class ActivityStatus {
 
     equals(value) {
         return this.compare(value) === 0;
+    }
+
+    toString() {
+        const message = utils.isEmpty(this.message) ? "" : ` ${this.message}`;
+        return `${this.name}${message}`;
     }
 
     withMessage(message) {

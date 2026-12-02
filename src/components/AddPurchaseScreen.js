@@ -52,8 +52,8 @@ const AddPurchaseScreen = ({ customer, context }) => {
         dishes: [], // only not null when ordering meals, null for all other activities
         status: ActivityStatus.GuestConfirmed.name,
         statusCode: ActivityStatus.GuestConfirmed.code,
-        reviewer: permissions.isAdmin || !context.enableGuestOrderPeerReviews ? "-" : "",
-        reviewedAt: permissions.isAdmin || !context.enableGuestOrderPeerReviews ? utils.now() : null,
+        reviewer: '', //permissions.isAdmin || !context.enableGuestOrderPeerReviews ? "-" : "",
+        reviewedAt: null,//permissions.isAdmin || !context.enableGuestOrderPeerReviews ? utils.now() : null,
 
         // Auxiliary data
         house: customer.house,

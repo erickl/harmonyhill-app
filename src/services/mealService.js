@@ -368,6 +368,10 @@ function mapMealObject(mealData) {
         meal.reviewer = mealData.reviewer;
     }
 
+    if (utils.exists(mealData, "reviewedAt")) {
+        meal.reviewedAt = utils.isDate(mealData?.reviewedAt) ? utils.toFireStoreTime(mealData.reviewedAt) : null;
+    }
+
     return meal;
 }
 

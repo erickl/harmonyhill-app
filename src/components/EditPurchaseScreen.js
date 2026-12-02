@@ -46,6 +46,8 @@ const EditPurchaseScreen = ({ customer, activityToEdit, context, onSubmit }) => 
         dishes: activityToEdit.dishes, // not null only for meal activities
         isFree: activityToEdit.isFree,
         changeDescription: activityToEdit.changeDescription,
+        reviewer: null, // don't take the existing reviewer. Every update should have a new reviewer
+        reviewedAt: null, // if it was previously reviewed, reset to be able to review again
 
         // Auxiliary data
         house: customer.house,
