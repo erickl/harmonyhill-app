@@ -15,11 +15,13 @@ export function ToastProvider({ children }) {
     const onWarning = (message) => {
         setHeader("Warning!");
         setMessage(`${message}`);
+        return true;
     }
 
     const onInfo = (header, message) => {
         setHeader(header);
         setMessage(`${message}`);
+        return true;
     }
 
     const hidePopup = () => {

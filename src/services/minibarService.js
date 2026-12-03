@@ -79,7 +79,7 @@ async function addOrEditMinibarMeal(endCountEntry, booking, onError, writes = []
             return null;
         }
 
-        const minibarTypeInfo = await activityService.getActivityType("meal", "minibar");
+        const minibarTypeInfo = await activityService.getActivityType({category: "meal", subCategory: "minibar"});
         const minibarActivity = activityService.getInitialActivityData(minibarTypeInfo);
         minibarActivity.startingAt = utils.now();
         minibarActivity.startingTime = utils.now();

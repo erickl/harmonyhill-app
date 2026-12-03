@@ -8,7 +8,7 @@ import "./ActivityComponent.css";
 import Spinner from './Spinner.js';
 import { getParent } from "../daos/dao.js";
 import * as userService from "../services/userService.js";
-import { Pencil, Trash2, Candy } from 'lucide-react';
+import { Pencil, Trash2, Candy, UserCheck } from 'lucide-react';
 import DishesSummaryComponent from './DishesSummaryComponent.js';
 import StatusCircle from './StatusCircle.js';
 import AlertCircle from './AlertCircle.js';
@@ -46,11 +46,11 @@ export default function ActivityComponent({ inputCustomer, activity, onActivityC
     const [issueComment, setIssueComment] = useState(null);
     const [statusLogs, setStatusLogs] = useState([]);
 
-    const { onError } = useToast();
+    const { onError, onInfo } = useToast();
     const { onSuccess } = useSuccessNotification();
     const { onConfirm } = useConfirmationModal();
     const { onDisplayMinibarTable } = useMinibarTableModal();
-    const { permissions } = useUserPermissions();
+    const { user, permissions } = useUserPermissions();
     const { onDisplayPopup } = useGenericModal();
 
     const houseShortName = activity ? (activity.house?.toLowerCase() === "harmony hill" ? "HH" : "JN") : "?";
@@ -58,12 +58,14 @@ export default function ActivityComponent({ inputCustomer, activity, onActivityC
     const minibarCountAnimation = countMinibarNow ? { scale: [1, 1.1, 1], opacity: [1, 0.5, 1] } : {};
     const minibarCountTransition = countMinibarNow ? { duration: 1.5, ease: "easeInOut", repeat: Infinity } : {};
 
+    const reviewButtonAnimation = { scale: [1, 1.1, 1], opacity: [1, 0.5, 1] };
+
     const getAndSetActivityInfo = async () => {
         if (!activity) return null;
 
         let thisActivityInfo = activityInfo;
         if (!thisActivityInfo) {
-            thisActivityInfo = await activityService.getActivityType(activity.category, activity.subCategory, activity.house);
+            thisActivityInfo = await activityService.getActivityType(activity);
             setActivityInfo(thisActivityInfo);
         }
 
@@ -85,11 +87,11 @@ export default function ActivityComponent({ inputCustomer, activity, onActivityC
         let thisActivityInfo = await getAndSetActivityInfo();
 
         if (!newStatus) {
-            newStatus = await activityService.getStatus(activity, thisActivityInfo, onError);
+            newStatus = await activityService.getStatus(activity, onError);
         }
         setStatus(newStatus);
 
-        const currentAlert = await activityService.getAlert(activity, newStatus, thisActivityInfo, onError);
+        const currentAlert = await activityService.getAlert(activity, newStatus, onError);
         setAlert(currentAlert);
 
         return { activityInfo: thisActivityInfo, status: newStatus, alert: currentAlert };
@@ -122,8 +124,22 @@ export default function ActivityComponent({ inputCustomer, activity, onActivityC
         });
     }
 
+    const handlePeerReview = () => {
+        if(user.name !== activity.reviewer) {
+            return onInfo(`Awaiting review by ${activity.reviewer}`, " ");
+        }
+
+        onConfirm("Have you double checked the guest order?", async () => {
+            const result = await activityService.peerReview(customer, activity, onError);
+            if(result !== false) return false;
+            
+            calculateActivityStatus();
+            return onSuccess();
+        });
+    }
+
     const handleAssigneeStatusChange = async (accept) => {
-        const result = await activityService.changeAssigneeStatus(accept, null, activity, onError);
+        const result = await activityService.changeAssigneeStatus(accept, customer, activity, onError);
         if (result === false) return false;
 
         const updatedActivity = {
@@ -403,7 +419,8 @@ export default function ActivityComponent({ inputCustomer, activity, onActivityC
                 {/* Display ongoing status of the activity */}
                 {status && (<div className="activity-header-status">
                     <StatusCircle
-                        status={status.name}
+                        record={activity}
+                        status={status}
                         onClick={(e) => {
                             e.stopPropagation();
                             displayStatusLogs();
@@ -446,7 +463,7 @@ export default function ActivityComponent({ inputCustomer, activity, onActivityC
                     {status && !utils.isEmpty(status.message) && (
                         <p>
                             <span className="detail-label">Status: </span>
-                            <span className="notice-badge">{utils.capitalizeWords(status.message)}</span>
+                            <span className="notice-badge">{utils.capitalizeWords(status.toString())}</span>
                         </p>
                     )}
                     {alert && !utils.isEmpty(alert.message) && (
@@ -594,6 +611,20 @@ export default function ActivityComponent({ inputCustomer, activity, onActivityC
                             handleClick={handleAssigneeStatusChange}
                         />
 
+                        {activityService.canPeerReview(activity, status) && (
+                            <div className="activity-component-footer-icon">
+                                <motion.div
+                                    animate={minibarCountAnimation}
+                                    transition={minibarCountTransition}
+                                >
+                                    <UserCheck 
+                                        onClick={handlePeerReview}
+                                    />
+                                </motion.div>
+                                <p>Review</p>
+                            </div>
+                        )}
+
                         {/* Mark activity started */}
                         {activityService.canStartActivity(activity, status) && (
                             <div className="activity-component-footer-icon">
@@ -700,10 +731,12 @@ export default function ActivityComponent({ inputCustomer, activity, onActivityC
                         )}
 
                         {context.enableRecordIssues && (permissions.isAdmin || activity.issue === "attention" || activity.issue === "pending_approval") && (
-                            <IssueFlagButton
-                                record={activity}
-                                onSubmitInput={onSubmitIssueInput}
-                            />
+                            <div className="activity-component-footer-icon">
+                                <IssueFlagButton
+                                    record={activity}
+                                    onSubmitInput={onSubmitIssueInput}
+                                />
+                            </div>
                         )}
 
                     </div>

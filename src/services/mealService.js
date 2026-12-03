@@ -407,6 +407,8 @@ export async function toArrays(filters, onProgress, onError) {
 
     for (let i = 0; i < mealCount; i++) {
         const meal = meals[i];
+        if(!utils.isEmpty(meal.deletedAt)) continue;
+
         const dishes = await getMealDishes(meal.bookingId, meal.id, filters);
 
         progress += mealPercentagePoint;

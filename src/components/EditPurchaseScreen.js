@@ -129,7 +129,7 @@ const EditPurchaseScreen = ({ customer, activityToEdit, context, onSubmit }) => 
         setLoading(true);
 
         const fetchActivityMenuItemData = async () => {
-            const menuItem = await activityService.getActivityType(activityToEdit.category, activityToEdit.subCategory, customer.house);
+            const menuItem = await activityService.getActivityType(activityToEdit);
             setActivityMenuItem(menuItem);
             setLoading(false);
             if (!menuItem) {

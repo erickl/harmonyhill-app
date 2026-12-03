@@ -31,17 +31,16 @@ export async function getActivityTypes(filterOptions = {}) {
     return await activityDao.getTypes(filterOptions);
 }
 
-export async function getActivityType(category, subCategory, house) {
+export async function getActivityType(activity) {
     const filter = {};
-    if (category) filter.category = category;
-    if (subCategory) filter.subCategory = subCategory;
-    if (house) filter.house = house;
+    if (activity.category) filter.category = activity.category;
+    if (activity.subCategory) filter.subCategory = activity.subCategory;
+    if (activity.house) filter.house = activity.house;
     const menuItems = await getActivityTypes(filter);
     return menuItems.length > 0 ? menuItems[0] : null;
 }
 
 export function getInitialActivityData(activityType) {
-    //const activityType = await getActivityType(category, subCategory, house);
     const activity = {
         category: activityType.category,
         subCategory: activityType.subCategory,
@@ -650,14 +649,16 @@ export function getChangeDescription(oldData, newData) {
     return changeDescription;
 }
 
-export function getAlert(activity, currentStatus, activityUnit, onError) {
+export async function getAlert(activity, currentStatus, onError) {
     const alert = (category = Alert.NONE, message = "") => {
         return { "category": category, "message": (utils.isEmpty(message) ? category : message) };
     };
 
+    const activityInfo = await getActivityType(activity);
+
     try {
         if (activity == null) return alert();
-        if (activityUnit == null) return alert();
+        if (activityInfo == null) return alert();
 
         // Haven't started yet, and past startingTime ==> Overdue
         if (ActivityStatus.Started.greaterThan(currentStatus) && utils.isPast(activity.startingTime)) {
@@ -666,8 +667,8 @@ export function getAlert(activity, currentStatus, activityUnit, onError) {
 
         const timeLeft = activity.startingAt ? activity.startingAt.diff(utils.now(), ["hours"]) : 999;
         const hoursLeft = Math.floor(timeLeft.hours);
-        const urgent = !utils.isEmpty(activityUnit.deadline1) && hoursLeft <= activityUnit.deadline1;
-        const emergency = !utils.isEmpty(activityUnit.deadline2) && hoursLeft <= activityUnit.deadline2;
+        const urgent = !utils.isEmpty(activityInfo.deadline1) && hoursLeft <= activityInfo.deadline1;
+        const emergency = !utils.isEmpty(activityInfo.deadline2) && hoursLeft <= activityInfo.deadline2;
 
         if (ActivityStatus.PendingGuestConfirmation.equals(currentStatus)) {
             if (emergency) {
@@ -715,7 +716,7 @@ export function getAlert(activity, currentStatus, activityUnit, onError) {
     return alert(Alert.NONE);
 }
 
-export async function getStatus(activity, activityInfo, onError) {
+export async function getStatus(activity, onError) {
     if (activity == null) return ActivityStatus.None;
 
     if (ActivityStatus.Started.equals(activity.status)) {
@@ -723,6 +724,8 @@ export async function getStatus(activity, activityInfo, onError) {
     }
 
     if (ActivityStatus.Completed.equals(activity.status)) {
+        const activityInfo = await getActivityType(activity);
+
         // Checking commissions and expenses only needed for external activities, with providers
         if (activityInfo.internal !== true) {
             const activityNeedsCommission = needsCommission(activity);
@@ -842,6 +845,8 @@ export async function toArrays(filters, onProgress, onError) {
     let rows = [headers];
 
     for (const document of documents) {
+        if(!utils.isEmpty(document.deletedAt)) continue;
+
         let values = [];
         for (const header of headers) {
             values.push((utils.exists(document, header) ? document[header] : "-"))

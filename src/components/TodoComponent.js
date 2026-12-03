@@ -220,7 +220,7 @@ export default function TodoComponent({ todo, handleDelete, onCompleteFromParent
                 {status && (
                     <div className="activity-header-status">
                         <StatusCircle
-                            status={status.name}
+                            record={todo}
                             onClick={(e) => {
                                 e.stopPropagation();
                                 displayStatusLogs();
