@@ -4,6 +4,7 @@ import * as utils from "../utils.js";
 import { getOne as getActivity } from "./activityService.js";
 import { getOne as getBooking } from "./bookingService.js";
 import { commitTx, decideCommit } from "../daos/dao.js";
+import { connectFunctionsEmulator } from "firebase/functions";
 
 export async function add(data, onError, writes = []) {
     const commit = decideCommit(writes);
@@ -73,7 +74,8 @@ export async function update(id, data, onError, writes = []) {
 }
 
 export async function downloadExpenseReceipts(toFilename, filters, onProgress, onError) {
-    const expenses = await get(filters, onError);
+    let expenses = await get(filters, onError);
+    expenses = expenses.filter((expense) => utils.isEmpty(expenses.deletedAt));
     const filePaths = expenses.map((expense) => expense.fileName);
     const success = await storageDao.downloadAllZipped(toFilename, filePaths, onProgress, onError);
     return success;
@@ -254,6 +256,7 @@ export async function toArrays(filters, onProgress, onError) {
     const nDocs = documents.length;
     for (let i = 0; i < nDocs; i++) {
         const document = documents[i];
+        if(!utils.isEmpty(document.deletedAt)) continue;
 
         if (utils.exists(document, "bookingId")) {
             const booking = await getBooking(document.bookingId);

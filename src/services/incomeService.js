@@ -198,6 +198,8 @@ export async function toArrays(filters, onProgress, onError) {
     const nDocs = documents.length;
     for(let i = 0; i < nDocs; i++) {
         const document = documents[i];
+        if(!utils.isEmpty(document.deletedAt)) continue;
+        
         if(utils.exists(document, "bookingId")) {
             const booking = await getBooking(document.bookingId);
             if(booking) {
