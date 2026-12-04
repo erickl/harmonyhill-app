@@ -72,7 +72,7 @@ export default function PhotoUploadButton({ path, photos, instructions, onUpload
                             }}
                         />
                     </motion.div>
-                    <p>Take photo</p>
+                    <span>Take photo</span>
                 </div>
             )}
 
@@ -84,14 +84,14 @@ export default function PhotoUploadButton({ path, photos, instructions, onUpload
                             onDisplayImages(photos_);
                         }}
                     />
-                    <p>See photos</p>
+                    <span>See photos</span>
                 </div>
             )}
 
             {photoUploading && (
                 <div className="footer-icon">
                     <Spinner size={15} />
-                    <p>Uploading...</p>
+                    <span>Uploading...</span>
                 </div>
             )}
         </div>

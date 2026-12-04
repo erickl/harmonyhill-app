@@ -17,7 +17,7 @@
   transform: scale(1.05);
 }
 
-.footer-icon p {
+.footer-icon span {
     font-size: 10px; 
     margin-top: 0rem;
 }

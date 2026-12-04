@@ -130,10 +130,11 @@ export default function ActivityComponent({ inputCustomer, activity, onActivityC
         }
 
         onConfirm("Have you double checked the guest order?", async () => {
-            const result = await activityService.peerReview(customer, activity, onError);
-            if(result !== false) return false;
+            const updatedActivityResult = await activityService.peerReview(customer, activity, onError);
+            if(updatedActivityResult === false) return false;
             
             calculateActivityStatus();
+            onActivityChange(updatedActivityResult);
             return onSuccess();
         });
     }
@@ -635,7 +636,7 @@ export default function ActivityComponent({ inputCustomer, activity, onActivityC
                                         handleSetActivityStatusManually(ActivityStatus.Started);
                                     }}
                                 />
-                                <p>Start it</p>
+                                <span>Start it</span>
                             </div>
                         )}
 
@@ -650,7 +651,7 @@ export default function ActivityComponent({ inputCustomer, activity, onActivityC
                                         handleSetActivityStatusManually(ActivityStatus.Completed);
                                     }}
                                 />
-                                <p>Complete it</p>
+                                <span>Complete it</span>
                             </div>
                         )}
 
@@ -682,7 +683,7 @@ export default function ActivityComponent({ inputCustomer, activity, onActivityC
                                         }}
                                     />
                                 </motion.div>
-                                <p>Count Minibar</p>
+                                <span>Count Minibar</span>
                             </div>
                         )}
 
@@ -700,18 +701,20 @@ export default function ActivityComponent({ inputCustomer, activity, onActivityC
                                         }}
                                     />
                                 </motion.div>
-                                <p>Count Minibar</p>
+                                <span>Count Minibar</span>
                             </div>
                         )}
 
-                        <PhotoUploadButton
-                            instructions={activityInfo?.photoInstructions}
-                            photos={photos}
-                            onUpload={onUploadPhoto}
-                            enableUpload={activityService.canAddPhotos(activity, status)}
-                            path={activityService.getActivityPhotoFilePath(activity)}
-                            isRequired={stillRequirePhotos}
-                        />
+                        <div className="activity-component-footer-icon">
+                            <PhotoUploadButton
+                                instructions={activityInfo?.photoInstructions}
+                                photos={photos}
+                                onUpload={onUploadPhoto}
+                                enableUpload={activityService.canAddPhotos(activity, status)}
+                                path={activityService.getActivityPhotoFilePath(activity)}
+                                isRequired={stillRequirePhotos}
+                            />
+                        </div>
 
                         {activity && ActivityStatus.Started.lesserThanOrEqual(activity.status) && activity.subCategory === "housekeeping" && (
                             <div className="activity-component-footer-icon">
