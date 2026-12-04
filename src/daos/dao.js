@@ -214,6 +214,7 @@ export async function getOneFromSubCollection(collectionName, id, onError = null
         }
         
         let docs = snapshot.docs.map(doc => ({ id: doc.id, ref: doc.ref, ...doc.data() }));
+        docs.forEach((doc) => utils.allToDateTime(doc));
 
         // If docs are soft deleted, only admins can see them
         const isAdmin = await userService.isAdmin();
@@ -242,6 +243,7 @@ export async function getSubCollections(collectionName, filters = [], ordering =
             return [];
         }
         let docs = snapshot.docs.map(doc => ({ id: doc.id, ref: doc.ref, ...doc.data() }));
+        docs.forEach((doc) => utils.allToDateTime(doc));
         
         // If docs are soft deleted, only admins can see them
         const isAdmin = await userService.isAdmin();
