@@ -3,13 +3,17 @@ import * as utils from "../utils.js";
 import { useToast } from "../context/ToastContext.js";
 import { useGenericModal } from '../context/GenericContext.js';
 import { buildLogsDom } from "../services/logsService.js";
+import { useUserPermissions } from "../context/UserPermissionsContext.js";
 
 export default function MetaInfo({ document }) {
 
     const { onError } = useToast();
     const { onDisplayPopup } = useGenericModal();
+    const { permissions } = useUserPermissions();
 
     const handleMetaInfoClick = () => {
+        if(!permissions.isAdmin) return;
+        
         const builtLogs = buildLogsDom(document, onError);
         const header = `Change Logs`;
         onDisplayPopup(header, builtLogs);
