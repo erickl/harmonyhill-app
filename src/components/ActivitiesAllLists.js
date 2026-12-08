@@ -34,6 +34,15 @@ export default function ActivitiesAllLists({ context, customer, includeTodos }) 
     return (
         <div className="card-content">
 
+            <ActivitiesByDate 
+                context={context} 
+                customer={customer}
+                date1={utils.beginning()}
+                date2={utils.end()}
+                filter={{issues:true}}
+                includeTodos={true}
+            />
+
             {/* Activities to be reviewed */}
             {context.enableGuestOrderPeerReviews && (
                 <ActivitiesByDate 
@@ -43,14 +52,6 @@ export default function ActivitiesAllLists({ context, customer, includeTodos }) 
                     filter={{reviewedAt: null, activitiesOnly: true}}
                 />
             )}
-
-            {/* Activities without date (i.e unscheduled) */}
-            <ActivitiesByDate 
-                context={context} 
-                customer={customer} 
-                subscribe={true}
-                date={null} 
-            />
 
             {/* Overdue: Incomplete activities from yesterday or before */}
             <ActivitiesByDate 
@@ -70,45 +71,21 @@ export default function ActivitiesAllLists({ context, customer, includeTodos }) 
                 />
             )}
 
+             {/* Today's activities */}
             <ActivitiesByDate 
                 context={context} 
                 customer={customer}
-                date1={utils.beginning()}
-                date2={utils.end()}
-                filter={{issues:true}}
-                includeTodos={true}
+                date1={utils.today()}
+                date2={utils.today().endOf('day')}
+                includeTodos={includeTodos}
             />
 
-            <h3
-                style={{ marginBottom: "0px" }}
-                className={'activity-list-group-header clickable-header'}
-                onClick={() => setExpandPrevious(prev => !prev)}
-            >
-                Previous
-
-                <span className="expand-icon">
-                    {expandPrevious ? ' ▼' : ' ▶'}
-                </span>
-            </h3>
-
-            {/* Past activities */}
-            {expandPrevious && (
-                <ActivitiesList
-                    context={context}
-                    from={from}
-                    to={utils.today(-1).endOf('day')}
-                    customer={customer}
-                    includeTodos={includeTodos}
-                />
-            )}
-
-            {/* Today's activities */}
-            <ActivitiesList
-                context={context}
-                from={utils.today()}
-                to={utils.today().endOf('day')}
-                customer={customer}
-                includeTodos={includeTodos}
+            {/* Activities without date (i.e unscheduled) */}
+            <ActivitiesByDate 
+                context={context} 
+                customer={customer} 
+                subscribe={true}
+                date={null} 
             />
 
             {/* Next week */}
@@ -163,6 +140,29 @@ export default function ActivitiesAllLists({ context, customer, includeTodos }) 
                     context={context}
                     customer={customer}
                     date1={customer.checkOutAt.plus({days:1}).startOf('day')}
+                />
+            )}
+
+            <h3
+                style={{ marginBottom: "0px" }}
+                className={'activity-list-group-header clickable-header'}
+                onClick={() => setExpandPrevious(prev => !prev)}
+            >
+                Previous
+
+                <span className="expand-icon">
+                    {expandPrevious ? ' ▼' : ' ▶'}
+                </span>
+            </h3>
+
+            {/* Past activities */}
+            {expandPrevious && (
+                <ActivitiesList
+                    context={context}
+                    from={from}
+                    to={utils.today(-1).endOf('day')}
+                    customer={customer}
+                    includeTodos={includeTodos}
                 />
             )}
         </div>
