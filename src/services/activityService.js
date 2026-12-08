@@ -753,7 +753,8 @@ export async function getStatus(activity, onError) {
     }
 
     if(utils.isEmpty(activity.reviewedAt)) {
-        return ActivityStatus.AwaitingReview.withMessage(`by ${activity.reviewer}`);
+        const msg = activity.reviewer ? `by ${activity.reviewer}` : "";
+        return ActivityStatus.AwaitingReview.withMessage(msg);
     }
 
     if (activity.needsProvider === true && utils.isEmpty(activity.provider)) {
@@ -906,7 +907,10 @@ export function canStartActivity(activity, status) {
 
 export function canCompleteActivity(activity, status, stillRequirePhotos, minibarCount) {
     if (!activity.startingAt) return false;
-    if(utils.isEmpty(activity.reviewedAt)) return false;
+    if(utils.isEmpty(activity.reviewedAt)) {
+        // for activities that are already started, no need to review
+        if(!activity.startingAt) return false; 
+    }
 
     const activityRequiresMinibarCount = requiresMinibarCount(activity, minibarCount);
     if (activityRequiresMinibarCount) {

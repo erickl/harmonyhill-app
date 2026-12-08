@@ -34,6 +34,15 @@ export default function ActivitiesAllLists({ context, customer, includeTodos }) 
     return (
         <div className="card-content">
 
+            {/* Activities to be reviewed */}
+            {context.enableGuestOrderPeerReviews && (
+                <ActivitiesByDate 
+                    context={context} 
+                    customer={customer} 
+                    filter={{reviewedAt: null}}
+                />
+            )}
+
             {/* Activities without date (i.e unscheduled) */}
             <ActivitiesByDate 
                 context={context} 

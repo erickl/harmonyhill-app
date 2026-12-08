@@ -184,6 +184,11 @@ export async function getTypes(filterOptions = {}) {
 function createActivitiesQueryArray(options = {}) {
     const filters = [];
 
+    // filtering for reviewed == null
+    if (utils.exists(options, "reviewedAt")) {
+        filters.push(where("reviewedAt", "==", null));
+    }
+
     // filtering for startingAt >= null doesn't make sense
     if (utils.exists(options, "after") && !utils.isEmpty(options.after)) {
         filters.push(where("startingAt", ">=", utils.toFireStoreTime(options.after)));

@@ -600,7 +600,7 @@ export default function ActivityComponent({ inputCustomer, activity, onActivityC
                                         handleDeleteActivity();
                                     }}
                                 />
-                                <p>Delete</p>
+                                <span>Delete</span>
                             </div>
                         )}
 
@@ -630,7 +630,7 @@ export default function ActivityComponent({ inputCustomer, activity, onActivityC
                         {activityService.canStartActivity(activity, status) && (
                             <div className="activity-component-footer-icon">
                                 <StatusCircle
-                                    status={ActivityStatus.Started.name}
+                                    record={activity}
                                     onClick={(e) => {
                                         e.stopPropagation();
                                         handleSetActivityStatusManually(ActivityStatus.Started);
@@ -645,7 +645,7 @@ export default function ActivityComponent({ inputCustomer, activity, onActivityC
                         {activityService.canCompleteActivity(activity, status, stillRequirePhotos, minibarCount) && (
                             <div className="activity-component-footer-icon">
                                 <StatusCircle
-                                    status={ActivityStatus.Completed.name}
+                                    record={activity}
                                     onClick={(e) => {
                                         e.stopPropagation();
                                         handleSetActivityStatusManually(ActivityStatus.Completed);
@@ -659,7 +659,7 @@ export default function ActivityComponent({ inputCustomer, activity, onActivityC
                         {activityService.canReopenActivity(activity, status) && (
                             <div className="activity-component-footer-icon">
                                 <StatusCircle
-                                    status={ActivityStatus.Completed.name}
+                                    record={activity}
                                     onClick={(e) => {
                                         e.stopPropagation();
                                         handleSetActivityStatusManually(ActivityStatus.Started);

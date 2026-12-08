@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import "./StatusCircle.css";
+import {Square} from "lucide-react"
 import { useToast } from "../context/ToastContext.js";
 import * as activityService from "../services/activityService.js";
 import * as todoService from "../services/todoService.js";
@@ -22,6 +23,7 @@ export default function StatusCircle({ record, onClick }) {
 
     useEffect(() => {
         (async () => {
+            if(!record) return;
             let status_ = null;
             if(record.bookingId) status_ = await activityService.getStatus(record, onError);
             else status_ = await todoService.getStatus(record, onError);
@@ -29,7 +31,7 @@ export default function StatusCircle({ record, onClick }) {
         })();
     }, [record]);
 
-    let icon = null;
+    let icon = <Square />;
     let message = null; // todo: unused
 
     if (ActivityStatus.PendingGuestConfirmation.equals(status)) {

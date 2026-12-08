@@ -14,6 +14,8 @@ import { update } from '../daos/userDao.js';
 import * as todoService from "../services/todoService.js";
 
 export default function ActivitiesByDate({ context, customer, filter, date, date1, date2, includeTodos }) {
+    const [activities, setActivities] = useState([]);
+    
     const today = utils.today();
 
     let from = date1 ? date1.startOf('day') : null;
@@ -34,7 +36,7 @@ export default function ActivitiesByDate({ context, customer, filter, date, date
     const isThisWeek = (from !== null && to !== null) ? (from > today && to < utils.today(8)) : false;
 
     if (!filter) filter = {};
-    let headerTitle = "Unscheduled";
+    let headerTitle = `Unscheduled (${activities.length})`;
 
     // if all input dates === null, then filter => {date: null}, which means getting unscheduled activities
     if (from || to) {
@@ -57,23 +59,27 @@ export default function ActivitiesByDate({ context, customer, filter, date, date
         }
     } else if (date) {
         headerTitle = `${utils.to_ddMMM(date)}`;
-    } else { // date == null
+    } 
+    else if(date === null) { // unscheduled
         filter.date = null;
     }
 
     if (filter.completed === false && date2 <= today) {
-        headerTitle = "Overdue";
+        headerTitle = `Overdue (${activities.length})`;
     }
 
     if (filter.issues === true) {
-        headerTitle = "Issues";
+        headerTitle = `Issues (${activities.length})`;
+    }
+
+    else if (filter.reviewedAt === null) {
+        headerTitle = `To Be Reviewed (${activities.length})`;
     }
 
     const doSubscribe = isToday || isThisWeek || noDates || filter.issues;
 
     const [expanded, setExpanded] = useState(true);//isToday || doSubscribe);
     const [loading, setLoading] = useState(true);
-    const [activities, setActivities] = useState([]);
     const [todos, setTodos] = useState([]);
     const [lastUpdate, setLastUpdate] = useState(null);
 
