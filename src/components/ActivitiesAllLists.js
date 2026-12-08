@@ -58,6 +58,7 @@ export default function ActivitiesAllLists({ context, customer, includeTodos }) 
                 context={context} 
                 customer={customer} 
                 filter={{completed: false}}
+                subscribe={true}
                 date2={utils.today(-1)}
                 includeTodos={includeTodos} 
             />
