@@ -145,7 +145,8 @@ function App() {
         enableFilters: true,
         // todo: should be false if the team only has 1 person
         enableGuestOrderPeerReviews: true,
-    }
+        enableSubTasks : false,
+    };
 
     return (
         <div className="app-container">

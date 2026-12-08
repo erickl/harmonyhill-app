@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import * as utils from '../utils.js';
-import { Pencil, ShoppingCart, Trash2, CreditCard, Book } from 'lucide-react';
+import { Plus, Pencil, ShoppingCart, Trash2, CreditCard, Book } from 'lucide-react';
 import { useUserPermissions } from "../context/UserPermissionsContext.js";
 import * as userService from "../services/userService.js";
 import { useToast } from "../context/ToastContext.js";
+import * as subTaskService from "../services/subTaskService.js";
+import SubTaskList from './SubTaskList.js';
 import MetaInfo from './MetaInfo.js';
 import "./BookingComponent.css";
 
@@ -86,7 +88,27 @@ export default function BookingComponent({ customer, handleDeleteBooking, contex
                             <p><span className="detail-label">Payment Comment:</span> {customer.paymentComment}</p>
                         )}
                     </>)}
+
+                    {context.enableSubTasks && (
+                        <SubTaskList 
+                            parent={customer} 
+                            context={context}
+                        />
+                    )}
+
                     <div className="booking-component-footer">
+                        {context.enableSubTasks && (
+                            <div className="booking-component-footer-icon">
+                                <Plus
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        subTaskService.add(customer, {title:"Test"}, onError);
+                                    }}
+                                />
+                                <p>Add Task</p>
+                            </div>
+                        )}
+
                         {permissions.canEditBookings && (
                             <div className="booking-component-footer-icon">
                                 <Pencil

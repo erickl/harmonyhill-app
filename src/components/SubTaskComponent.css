@@ -1,0 +1,20 @@
+.box {
+    display: flex;
+    flex-direction: column;
+    /* align-items: center; */
+    overflow-x: scroll;
+    background-color: #dad4d4;
+    box-shadow: 5px 5px 10px -1px rgb(218, 222, 222);
+    border-top-right-radius: 1rem;
+    border-top-left-radius: 1rem;
+    border-bottom-right-radius: 1rem;
+    border-bottom-left-radius: 1rem;
+    padding: 0.3rem;
+}
+
+.box-header {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}

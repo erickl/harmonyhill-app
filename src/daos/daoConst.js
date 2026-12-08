@@ -12,3 +12,4 @@ export const COMPANY        = "company";
 export const MINIBAR        = "minibar";
 export const TODOS          = "todos";
 export const TODO_STEPS     = "steps";
+export const SUB_TASKS      = "subTasks";
