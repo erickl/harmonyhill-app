@@ -582,10 +582,13 @@ export function validate(customer, data, isUpdate, onError, onWarning) {
 }
 
 export function canPeerReview(activity, status) {
+    // If status is started or higher, no use reviewing anymore
+    if(ActivityStatus.Started.lesserThanOrEqual(activity.status)) {
+        return false;
+    }
     if(utils.isEmpty(activity.reviewedAt)) {
         return true;
     }
-    //ActivityStatus.AwaitingReview.Status;
 
     return false;
 }

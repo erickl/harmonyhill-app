@@ -1,6 +1,6 @@
 {
   "name": "harmonyhill-app",
-  "version": "3.7.2.2a",
+  "version": "3.7.2.2b",
   "private": true,
   "type": "module",
   "dependencies": {

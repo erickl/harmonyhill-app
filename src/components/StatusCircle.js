@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import "./StatusCircle.css";
-import {Square} from "lucide-react"
+import {Circle} from "lucide-react"
 import { useToast } from "../context/ToastContext.js";
 import * as activityService from "../services/activityService.js";
 import * as todoService from "../services/todoService.js";
@@ -31,7 +31,7 @@ export default function StatusCircle({ record, onClick }) {
         })();
     }, [record]);
 
-    let icon = <Square />;
+    let icon = <Circle />;
     let message = null; // todo: unused
 
     if (ActivityStatus.PendingGuestConfirmation.equals(status)) {

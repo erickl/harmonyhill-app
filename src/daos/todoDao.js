@@ -5,6 +5,8 @@ import * as ActivityStatus from "../models/ActivityStatus.js";
 import * as userService from "../services/userService.js";
 
 export function subscribe(setDocs, options, onError) {
+    if(options.activitiesOnly === true) return null;
+    
     let unsub = null;
     let cancelled = false;
 
@@ -151,7 +153,12 @@ async function buildQueryFilter(filter) {
     const isAdmin = await userService.isAdmin();
     if (!isAdmin) {
         const currentUsername = await userService.getCurrentUserName();
-        queryFilter.push(or(where("visibility", "==", "public"), where("assignedTo", "==", currentUsername)));
+        // Only visible to non-admins if the todo is public, assigned to you, or unassigned
+        queryFilter.push(or(
+            where("visibility", "==", "public"), 
+            where("assignedTo", "==", currentUsername),
+            where("assignedTo", "==", "")
+        ));
     }
 
     return queryFilter;

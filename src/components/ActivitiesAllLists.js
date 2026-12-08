@@ -39,7 +39,8 @@ export default function ActivitiesAllLists({ context, customer, includeTodos }) 
                 <ActivitiesByDate 
                     context={context} 
                     customer={customer} 
-                    filter={{reviewedAt: null}}
+                    subscribe={true}
+                    filter={{reviewedAt: null, activitiesOnly: true}}
                 />
             )}
 
@@ -47,6 +48,7 @@ export default function ActivitiesAllLists({ context, customer, includeTodos }) 
             <ActivitiesByDate 
                 context={context} 
                 customer={customer} 
+                subscribe={true}
                 date={null} 
             />
 

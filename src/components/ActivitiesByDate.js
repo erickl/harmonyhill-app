@@ -13,8 +13,11 @@ import "./ActivitiesByDate.css";
 import { update } from '../daos/userDao.js';
 import * as todoService from "../services/todoService.js";
 
-export default function ActivitiesByDate({ context, customer, filter, date, date1, date2, includeTodos }) {
+export default function ActivitiesByDate({ context, customer, filter, date, date1, date2, subscribe, includeTodos }) {
     const [activities, setActivities] = useState([]);
+    const [todos, setTodos] = useState([]);
+
+    const listSize = activities.length + todos.length;
     
     const today = utils.today();
 
@@ -29,8 +32,6 @@ export default function ActivitiesByDate({ context, customer, filter, date, date
     // input date(s) define 1 particular day, not a range of dates
     const singleDate = utils.dateIsSame(to, from, true);
 
-    // Giving no dates means to get all the unscheduled activities
-    const noDates = !from && !to;
     const isBeforeToday = utils.isBeforeToday(from) && utils.isBeforeToday(to);
     const isToday = singleDate && utils.isToday(from);
     const isThisWeek = (from !== null && to !== null) ? (from > today && to < utils.today(8)) : false;
@@ -65,22 +66,22 @@ export default function ActivitiesByDate({ context, customer, filter, date, date
     }
 
     if (filter.completed === false && date2 <= today) {
-        headerTitle = `Overdue (${activities.length})`;
+        headerTitle = `Overdue (${listSize})`;
     }
 
     if (filter.issues === true) {
-        headerTitle = `Issues (${activities.length})`;
+        headerTitle = `Issues (${listSize})`;
     }
 
     else if (filter.reviewedAt === null) {
-        headerTitle = `To Be Reviewed (${activities.length})`;
+        headerTitle = `To Be Reviewed (${listSize})`;
     }
 
-    const doSubscribe = isToday || isThisWeek || noDates || filter.issues;
+    const doSubscribe = subscribe || isToday || isThisWeek || !utils.isEmpty(filter.issues);
 
     const [expanded, setExpanded] = useState(true);//isToday || doSubscribe);
     const [loading, setLoading] = useState(true);
-    const [todos, setTodos] = useState([]);
+    
     const [lastUpdate, setLastUpdate] = useState(null);
 
     const { onError } = useToast();
@@ -241,10 +242,9 @@ export default function ActivitiesByDate({ context, customer, filter, date, date
     });
 
     return (<>
-        {tasksSorted.length > 0 && (
+        {/* If there's a data subscription, remove div if data is empty */}
+        {(doSubscribe === false || tasksSorted.length > 0) && (<>
             <div>
-                {/* If there's a data subscription, remove div if data is empty */}
-                {(doSubscribe === false || tasks.length > 0) && (<>
                     <h3
                         className={'activity-group-header clickable-header'}
                         onClick={handleSetExpanded}
@@ -299,8 +299,7 @@ export default function ActivitiesByDate({ context, customer, filter, date, date
                     ) : (
                         null
                     )}
-                </>)}
             </div>
-        )}
+        </>)}
     </>)
 }
