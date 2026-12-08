@@ -412,9 +412,20 @@ export default function ActivityComponent({ inputCustomer, activity, onActivityC
                     <div className="activity-header-provider">
                         {activity.provider}
                     </div>
-                    <div className="activity-header-guest">
-                        {showCustomerInfo === true ? activity.name : ""}
-                    </div>
+                    {showCustomerInfo === true && (
+                        <div 
+                            className="activity-header-guest"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                context.onNavigate('customer-purchases', {
+                                    customer: customer,
+                                    context: context
+                                });
+                            }}
+                        >
+                            {activity.name}
+                        </div>
+                    )}
                 </div>
 
                 {/* Display ongoing status of the activity */}
