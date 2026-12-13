@@ -112,7 +112,7 @@ export default function AddTodoScreen({ context, todoToEdit, onCreated, parent }
         }
 
         if (!guestInfoNeeded) {
-            handleChange("_batch", {
+            handleChange({
                 "bookingId": null,
                 "activityId": null
             });
@@ -131,7 +131,7 @@ export default function AddTodoScreen({ context, todoToEdit, onCreated, parent }
             name = teamMember;
         }
 
-        handleChange(fieldName, name);
+        handleChange({[fieldName]: name});
     }
 
     const onCategorySelect = (category) => {
@@ -148,12 +148,12 @@ export default function AddTodoScreen({ context, todoToEdit, onCreated, parent }
             change["activityId"] = null;
         }
 
-        handleChange("_batch", change);
+        handleChange(change);
     }
 
     const onBookingSelect = async (booking) => {
         const id = booking ? booking[0].id : '';
-        handleChange("_batch", {
+        handleChange({
             "bookingId": id,
             "activityId": null
         });
@@ -165,7 +165,7 @@ export default function AddTodoScreen({ context, todoToEdit, onCreated, parent }
 
     const onActivitySelect = (activity) => {
         const id = activity ? activity[0].id : '';
-        handleChange("activityId", id);
+        handleChange({"activityId": id});
     }
 
     const validateFormData = async (newFormData) => {
@@ -178,19 +178,14 @@ export default function AddTodoScreen({ context, todoToEdit, onCreated, parent }
         }
     }
 
-    const handleChange = (field, value) => {
-        let nextFormData = {};
-
-        if (field === "_batch" && typeof value === 'object' && value !== null) {
-            nextFormData = { ...formData, ...value };
-        }
-        else if (field === 'amount') {
-            const numericValue = utils.cleanNumeric(value);
-            nextFormData = { ...formData, [field]: numericValue };
-        } else {
-            nextFormData = { ...formData, [field]: value };
+    const handleChange = (change) => {
+        if(typeof change !== 'object' || change === null) {
+            return onError(`Internal error. Invalid form change object: ${JSON.stringify(change)}`)
         }
 
+        context.setHasUnsavedChanges(true);
+
+        const nextFormData = ({ ...formData, ...change });
         if (!utils.isEmpty(nextFormData)) {
             setFormData(nextFormData);
         }
@@ -328,7 +323,7 @@ export default function AddTodoScreen({ context, todoToEdit, onCreated, parent }
                         <Checkbox
                             checked={formData["requirePhotos"]}
                             onChange={(e) => {
-                                handleChange("requirePhotos", e.target.checked);
+                                handleChange({"requirePhotos": e.target.checked});
                             }}
                         />
                     }
@@ -342,7 +337,7 @@ export default function AddTodoScreen({ context, todoToEdit, onCreated, parent }
                         <Checkbox
                             checked={formData["visibility"] === "private"}
                             onChange={(e) => {
-                                handleChange("visibility", e.target.checked ? "private" : "public");
+                                handleChange({"visibility": e.target.checked ? "private" : "public"});
                             }}
                         />
                     }

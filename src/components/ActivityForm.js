@@ -21,14 +21,14 @@ export default function ActivityForm({ context, selectedActivity, formData, hand
     const onProviderSelect = (provider) => {
         const name = provider ? provider.name : '';
         const price = provider ? provider.price : 0;
-        handleFormDataChange("_batch", {
+        handleFormDataChange({
             "provider": name,
             "providerPrice": price,
         });
     }
 
     const onSetNeedsProviderChecked = (checked) => {
-        handleFormDataChange("needsProvider", checked);
+        handleFormDataChange({"needsProvider": checked});
     }
 
     const onTeamMemberSelect = (fieldName, teamMember) => {
@@ -43,7 +43,7 @@ export default function ActivityForm({ context, selectedActivity, formData, hand
             name = teamMember;
         }
 
-        handleFormDataChange(fieldName, name);
+        handleFormDataChange({[fieldName]: name});
     }
 
     const statuses = {
@@ -54,12 +54,12 @@ export default function ActivityForm({ context, selectedActivity, formData, hand
     const onGuestConfirmed = (checked) => {
         if (checked) {
             if (formData.status === "pending guest confirmation") {
-                handleFormDataChange("status", "guest confirmed");
+                handleFormDataChange({"status": "guest confirmed"});
             }
         } else {
             // If status is further along, e.g. "started" or "completed", no sense in letting it go back to "pending"
             if (formData.status === "guest confirmed") {
-                handleFormDataChange("status", "pending guest confirmation");
+                handleFormDataChange({"status": "pending guest confirmation"});
             }
         }
     }
@@ -215,7 +215,7 @@ export default function ActivityForm({ context, selectedActivity, formData, hand
                 onChange={handleFormDataChange}
             />
 
-            {context.enableGuestOrderPeerReviews && (
+            {context.enableGuestOrderPeerReviews && formData.reviewedAt === null && (
                 <div className="purchase-form-group">
                     <MultipleChoiceList
                         current={formData.reviewer}

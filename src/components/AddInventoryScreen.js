@@ -40,22 +40,17 @@ export default function AddInventoryScreen({ context, inventory }) {
     const handleInputQuantity = (name, value) => {
         const cleanedValue = utils.cleanNumeric(value);
         const nextQuantities = ({ ...form.quantities, [name]: cleanedValue });
-        handleInputChange("quantities", nextQuantities);
+        handleInputChange({"quantities": nextQuantities});
     }
 
-    const handleInputChange = (name, value, type) => {
-        context.setHasUnsavedChanges(true);
-
-        let nextFormData = {};
-
-        if (name === "_batch" && typeof value === 'object' && value !== null) {
-            nextFormData = ({ ...form, ...value });
-        } else if (type === "amount") {
-            nextFormData = { ...form, [name]: utils.cleanNumeric(value) };
-        } else {
-            nextFormData = { ...form, [name]: value };
+    const handleInputChange = (change) => {
+        if(typeof change !== 'object' || change === null) {
+            return onError(`Internal error. Invalid form change object: ${JSON.stringify(change)}`)
         }
 
+        context.setHasUnsavedChanges(true);
+
+        const nextFormData = ({ ...form, ...change });
         if (!utils.isEmpty(nextFormData)) {
             setForm(nextFormData);
         }
@@ -94,12 +89,12 @@ export default function AddInventoryScreen({ context, inventory }) {
 
     const onExpenseSelect = (expense) => {
         //const expenseId = expense ? expense.id : '';
-        handleInputChange("expense", expense);
+        handleInputChange({"expense": expense});
     }
 
     const onReasonSelect = (reason) => {
         const name = reason ? reason.name : '';
-        handleInputChange("reason", name);
+        handleInputChange({"reason": name});
     }
 
     useEffect(() => {

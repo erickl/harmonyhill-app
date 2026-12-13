@@ -37,41 +37,15 @@ const AddPurchaseScreen = ({ customer, context }) => {
     const { onSuccess } = useSuccessNotification();
     const {permissions} = useUserPermissions();
 
-    const initialForm = {
-        startingAt: null, // important for Luxon Date time to reset to null, not empty string
-        startingTime: null,
-        comments: '',
-        customerPrice: 0,
-        displayName: selectedActivity ? selectedActivity.displayName : "",
-        custom: false,
-        provider: '',
-        providerPrice: 0,
-        needsProvider: false,
-        assignedTo: '',
-        isFree: false,
-        dishes: [], // only not null when ordering meals, null for all other activities
-        status: ActivityStatus.GuestConfirmed.name,
-        statusCode: ActivityStatus.GuestConfirmed.code,
-        reviewer: '', //permissions.isAdmin || !context.enableGuestOrderPeerReviews ? "-" : "",
-        reviewedAt: null,//permissions.isAdmin || !context.enableGuestOrderPeerReviews ? utils.now() : null,
-
-        // Auxiliary data
-        house: customer.house,
-        guestCount: customer.guestCount,
-        internal: false,
-    };
-
     // State for the purchase form data
-    const [formData, setFormData] = useState(initialForm);
+    const [formData, setFormData] = useState({});
 
     const handleCategorySelection = async (category) => {
         setSelectedCategory(category);
 
-        const formResetData = { ...(initialForm || {}) };
-
         if (category == null) {
             setSelectedCategory(null);
-            setFormData(formResetData);
+            setFormData({});
             return;
         }
     }
@@ -79,11 +53,9 @@ const AddPurchaseScreen = ({ customer, context }) => {
     const handleActivitySelection = async (activityType) => {
         setSelectedActivity(activityType);
 
-        const formResetData = { ...(initialForm || {}) };
-
         if (activityType == null) {
             setSelectedCategory(null);
-            setFormData(formResetData);
+            setFormData({});
             return;
         }
 
@@ -93,7 +65,7 @@ const AddPurchaseScreen = ({ customer, context }) => {
 
         const initialActivityData = await activityService.getInitialActivityData(activityType);
 
-        handleFormDataChange("_batch", initialActivityData);
+        handleFormDataChange(initialActivityData);
     }
 
     const handleActivityPurchase = async () => {
@@ -138,21 +110,14 @@ const AddPurchaseScreen = ({ customer, context }) => {
         setReadyToSubmit(validationResult);
     }
 
-    const handleFormDataChange = (name, value, type) => {
+    const handleFormDataChange = (change) => {
+        if(typeof change !== 'object' || change === null) {
+            return onError(`Internal error. Invalid form change object: ${JSON.stringify(change)}`)
+        }
+
         context.setHasUnsavedChanges(true);
 
-        let nextFormData = {};
-
-        if (name === "_batch" && typeof value === 'object' && value !== null) {
-            nextFormData = ({ ...formData, ...value });
-        }
-        // Special handling for price to ensure it's a number
-        // Special handling for price: Convert to number after removing non-digit characters
-        else if (type === 'amount') {
-            nextFormData = { ...formData, [name]: utils.cleanNumeric(value) };
-        } else {
-            nextFormData = { ...formData, [name]: value };
-        }
+        const nextFormData = ({ ...formData, ...change });
         if (!utils.isEmpty(nextFormData)) {
             setFormData(nextFormData);
         }
@@ -161,6 +126,33 @@ const AddPurchaseScreen = ({ customer, context }) => {
     };
 
     useEffect(() => {
+        const reviewer = selectedActivity?.category === "meal" || selectedActivity?.internal === false ? '' : "-";
+        const reviewedAt = selectedActivity?.category === "meal" || selectedActivity?.internal === false ? null : "-"
+
+        const initialForm = {
+            startingAt: null, // important for Luxon Date time to reset to null, not empty string
+            startingTime: null,
+            comments: '',
+            customerPrice: 0,
+            displayName: selectedActivity ? selectedActivity.displayName : "",
+            custom: false,
+            provider: '',
+            providerPrice: 0,
+            needsProvider: false,
+            assignedTo: '',
+            isFree: false,
+            dishes: [], // only not null when ordering meals, null for all other activities
+            status: ActivityStatus.GuestConfirmed.name,
+            statusCode: ActivityStatus.GuestConfirmed.code,
+            reviewer: reviewer,
+            reviewedAt: reviewedAt,
+
+            // Auxiliary data
+            house: customer.house,
+            guestCount: customer.guestCount,
+            internal: false,
+        };
+
         validateFormData(initialForm);
     }, [selectedActivity]);
 

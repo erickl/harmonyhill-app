@@ -41,7 +41,7 @@ export default function MealFormDish({ dish, formData, handleFormDataChange, cus
             newDishes = newDishes.filter((_, i) => i !== existingDishIndex);
         }
 
-        handleFormDataChange("dishes", newDishes);
+        handleFormDataChange({"dishes": newDishes});
     };
 
     const handleEditOrder = (field, value) => {
@@ -70,7 +70,7 @@ export default function MealFormDish({ dish, formData, handleFormDataChange, cus
         }
 
         newDishes[existingDishIndex][field] = value;
-        handleFormDataChange("dishes", newDishes);
+        handleFormDataChange({"dishes": newDishes});
     };
 
     const quantity = getDishData("quantity", 0);

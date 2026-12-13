@@ -125,9 +125,9 @@ export default function ActivityComponent({ inputCustomer, activity, onActivityC
     }
 
     const handlePeerReview = () => {
-        if(user.name !== activity.reviewer) {
-            return onInfo(`Awaiting review by ${activity.reviewer}`, " ");
-        }
+        // if(user.name !== activity.reviewer) {
+        //     return onInfo(`Awaiting review by ${activity.reviewer}`, " ");
+        // }
 
         onConfirm("Have you double checked the guest order?", async () => {
             const updatedActivityResult = await activityService.peerReview(customer, activity, onError);

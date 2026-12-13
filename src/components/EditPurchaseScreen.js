@@ -46,14 +46,19 @@ const EditPurchaseScreen = ({ customer, activityToEdit, context, onSubmit }) => 
         dishes: activityToEdit.dishes, // not null only for meal activities
         isFree: activityToEdit.isFree,
         changeDescription: activityToEdit.changeDescription,
-        reviewer: null, // don't take the existing reviewer. Every update should have a new reviewer
-        reviewedAt: null, // if it was previously reviewed, reset to be able to review again
+
+        // No changes, so start out without needing review
+        reviewer: activityToEdit.reviewer,
+        reviewedAt: activityToEdit.reviewedAt,
 
         // Auxiliary data
         house: customer.house,
         guestCount: customer.guestCount,
         internal: activityToEdit.internal,
     });
+
+    // Keeps track of what changed
+    const changeRecord = {};
 
     const validateFormData = (newFormData) => {
         if (!activityToEdit) return;
@@ -68,21 +73,35 @@ const EditPurchaseScreen = ({ customer, activityToEdit, context, onSubmit }) => 
         setReadyToSubmit(validationResult);
     }
 
-    const handleFormDataChange = (name, value, type) => {
-        context.setHasUnsavedChanges(true);
+    const recordChange = (change) => {
+        for(const [key, value] in change) {
+            const oldVal = activityToEdit[key];
+            if(utils.equals(value, oldVal) && utils.exists(changeRecord, key)) {
+                delete changeRecord[key];
+            } else {
+                changeRecord[key] = [oldVal, value];
+            }
+        }
+    }
 
-        let nextFormData = {};
-
-        if (name === "_batch" && typeof value === 'object' && value !== null) {
-            nextFormData = ({ ...formData, ...value });
+    const handleFormDataChange = (change) => {
+        if(typeof change !== 'object' || change === null) {
+            return onError(`Internal error. Invalid form change object: ${JSON.stringify(change)}`)
         }
 
-        // Special handling for price to ensure it's a number
-        // Special handling for price: Convert to number after removing non-digit characters
-        else if (type === 'amount') {
-            nextFormData = { ...formData, [name]: utils.cleanNumeric(value) };
+        context.setHasUnsavedChanges(true);
+
+        const nextFormData = ({ ...formData, ...change });
+
+        recordChange(nextFormData);
+
+        const needsReview = activityService.needsReview(changeRecord);
+        if(needsReview) {
+            nextFormData.reviewer = null;
+            nextFormData.reviewedAt = null;
         } else {
-            nextFormData = { ...formData, [name]: value };
+            nextFormData.reviewer = activityToEdit.reviewer;
+            nextFormData.reviewedAt = activityToEdit.reviewedAt;
         }
 
         if (!utils.isEmpty(nextFormData)) {

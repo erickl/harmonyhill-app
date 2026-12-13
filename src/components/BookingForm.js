@@ -71,19 +71,14 @@ export default function BookingForm({ booking, context }) {
         }
     };
 
-    const handleInputChange = (name, value, type) => {
-        context.setHasUnsavedChanges(true);
-
-        let nextFormData = {};
-
-        if (name === "_batch" && typeof value === 'object' && value !== null) {
-            nextFormData = ({ ...formData, ...value });
-        } else if (type === "amount") {
-            nextFormData = { ...formData, [name]: utils.cleanNumeric(value) };
-        } else {
-            nextFormData = { ...formData, [name]: value };
+    const handleInputChange = (change) => {
+        if(typeof change !== 'object' || change === null) {
+            return onError(`Internal error. Invalid form change object: ${JSON.stringify(change)}`)
         }
 
+        context.setHasUnsavedChanges(true);
+
+        const nextFormData = ({ ...formData, ...change });
         if (!utils.isEmpty(nextFormData)) {
             setFormData(nextFormData);
         }
@@ -100,7 +95,7 @@ export default function BookingForm({ booking, context }) {
         if (formData.checkInAt && formData.checkOutAt) {
             const diffDays = bookingService.calculateNightsStayed(formData.checkInAt, formData.checkOutAt);
             setNightsCount(`${diffDays} night${diffDays == 1 ? "" : "s"}`);
-            handleInputChange("nightsCount", diffDays);
+            handleInputChange({"nightsCount": diffDays});
         } else {
             setNightsCount('');
         }
@@ -122,7 +117,7 @@ export default function BookingForm({ booking, context }) {
                                 name="house"
                                 value="harmony hill"
                                 checked={formData.house === 'harmony hill'}
-                                onChange={() => handleInputChange('house', 'harmony hill')}
+                                onChange={() => handleInputChange({'house': 'harmony hill'})}
 
                             />
                             <label htmlFor="harmonyHill">
@@ -136,7 +131,7 @@ export default function BookingForm({ booking, context }) {
                                 name="house"
                                 value="the jungle nook"
                                 checked={formData.house === 'the jungle nook'}
-                                onChange={() => handleInputChange('house', 'the jungle nook')}
+                                onChange={() => handleInputChange({'house': 'the jungle nook'})}
 
                             />
                             <label htmlFor="jungleNook">
@@ -200,7 +195,7 @@ export default function BookingForm({ booking, context }) {
                 <h3>Guest Count</h3>
                 <select
                     value={formData.guestCount}
-                    onChange={(e) => handleInputChange('guestCount', parseInt(e.target.value, 10))}
+                    onChange={(e) => handleInputChange({'guestCount': parseInt(e.target.value, 10)})}
 
                 >
                     {guestCountOptions.map((count) => (
@@ -297,7 +292,7 @@ export default function BookingForm({ booking, context }) {
                                 name="source"
                                 value="AirBnB"
                                 checked={formData.source === 'airbnb'}
-                                onChange={() => handleInputChange('source', 'airbnb')}
+                                onChange={() => handleInputChange({'source': 'airbnb'})}
 
                             />
                             <label htmlFor="airBnb">
@@ -311,7 +306,7 @@ export default function BookingForm({ booking, context }) {
                                 name="source"
                                 value="Direct"
                                 checked={formData.source === 'direct'}
-                                onChange={() => handleInputChange('source', 'direct')}
+                                onChange={() => handleInputChange({'source': 'direct'})}
 
                             />
                             <label htmlFor="direct">
@@ -325,7 +320,7 @@ export default function BookingForm({ booking, context }) {
                                 name="source"
                                 value="Booking.com"
                                 checked={formData.source === 'booking.com'}
-                                onChange={() => handleInputChange('source', 'booking.com')}
+                                onChange={() => handleInputChange({'source': 'booking.com'})}
 
                             />
                             <label htmlFor="booking.com">

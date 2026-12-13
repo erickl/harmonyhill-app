@@ -62,7 +62,7 @@ export default function MyDatePicker({ name, label, date, time, onChange, useTim
 
         changeValues[dateName] = newDate;
         changeValues[timeName] = newTime;
-        onChange("_batch", changeValues); 
+        onChange(changeValues); 
     };
 
     const onHandleSetNow = async() => {

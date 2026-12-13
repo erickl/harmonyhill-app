@@ -42,21 +42,14 @@ export default function AddMenuItemScreen({ context, itemToEdit }) {
         setReadyToSubmit(validationResult);
     }
 
-    const handleFormDataChange = (name, value, type) => {
+    const handleFormDataChange = (change) => {
+        if(typeof change !== 'object' || change === null) {
+            return onError(`Internal error. Invalid form change object: ${JSON.stringify(change)}`)
+        }
+
         context.setHasUnsavedChanges(true);
 
-        let nextFormData = {};
-
-        if (name === "_batch" && typeof value === 'object' && value !== null) {
-            nextFormData = ({ ...formData, ...value });
-        }
-        // Special handling for price to ensure it's a number
-        // Special handling for price: Convert to number after removing non-digit characters
-        else if (type === 'amount') {
-            nextFormData = { ...formData, [name]: utils.cleanNumeric(value) };
-        } else {
-            nextFormData = { ...formData, [name]: value };
-        }
+        const nextFormData = ({ ...formData, ...change });
         if (!utils.isEmpty(nextFormData)) {
             setFormData(nextFormData);
         }
@@ -90,19 +83,19 @@ export default function AddMenuItemScreen({ context, itemToEdit }) {
 
     const onCourseSelect = (fieldName, newCourse) => {
         const name = newCourse && Array.isArray(newCourse) ? newCourse[0] : newCourse;
-        handleFormDataChange("course", name);
+        handleFormDataChange({"course": name});
     }
 
     const onMealSelect = (fieldName, newMeals) => {
-        handleFormDataChange(fieldName, newMeals);
+        handleFormDataChange({[fieldName]: newMeals});
     }
 
     const onHouseAvailabilitySelect = (fieldName, newHouses) => {
-        handleFormDataChange(fieldName, newHouses);
+        handleFormDataChange({[fieldName]: newHouses});
     }
 
     const onAllergenSelect = (fieldName, newAllergens) => {
-        handleFormDataChange(fieldName, newAllergens);
+        handleFormDataChange({[fieldName]: newAllergens});
     }
 
     const courses = {
@@ -216,7 +209,7 @@ export default function AddMenuItemScreen({ context, itemToEdit }) {
                 control={
                     <Checkbox
                         checked={formData["isAvailable"]}
-                        onChange={(e) => handleFormDataChange("isAvailable", e.target.checked)}
+                        onChange={(e) => handleFormDataChange({"isAvailable": e.target.checked})}
                     />
                 }
                 label="Is available"
@@ -227,7 +220,7 @@ export default function AddMenuItemScreen({ context, itemToEdit }) {
                 control={
                     <Checkbox
                         checked={formData["isFavorite"]}
-                        onChange={(e) => handleFormDataChange("isFavorite", e.target.checked)}
+                        onChange={(e) => handleFormDataChange({"isFavorite": e.target.checked})}
                     />
                 }
                 label="Is favorite?"

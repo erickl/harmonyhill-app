@@ -67,7 +67,7 @@ export default function AddExpensesScreen({ expenseToEdit, context }) {
     };
 
     const onConfirmPhoto = async (photo) => {
-        handleChange("photo", photo);
+        handleChange({"photo": photo});
     }
 
     const getBookingActivities = async (bookingId) => {
@@ -128,7 +128,7 @@ export default function AddExpensesScreen({ expenseToEdit, context }) {
         }
 
         if (!guestInfoNeeded) {
-            handleChange("_batch", {
+            handleChange({
                 "bookingId": null,
                 "activityId": null
             });
@@ -148,7 +148,7 @@ export default function AddExpensesScreen({ expenseToEdit, context }) {
         }
 
         // Description auto generated sometimes, by category & purchases
-        handleChange("_batch", {
+        handleChange({
             "description": "",
             [fieldName]: name,
         });
@@ -180,17 +180,17 @@ export default function AddExpensesScreen({ expenseToEdit, context }) {
             change["activityId"] = null;
         }
 
-        handleChange("_batch", change);
+        handleChange(change);
     }
 
     const onPaymentMethodSelect = (fieldName, paymentMethod) => {
         const name = paymentMethod && Array.isArray(paymentMethod) ? paymentMethod[0] : paymentMethod;
-        handleChange(fieldName, name);
+        handleChange({[fieldName]: name});
     }
 
     const onBookingSelect = async (booking) => {
         const id = booking ? booking[0].id : '';
-        handleChange("_batch", {
+        handleChange({
             "bookingId": id,
             "activityId": null
         });
@@ -202,7 +202,7 @@ export default function AddExpensesScreen({ expenseToEdit, context }) {
 
     const onActivitySelect = (activity) => {
         const id = activity ? activity[0].id : '';
-        handleChange("activityId", id);
+        handleChange({"activityId": id});
     }
 
     const resetForm = () => {
@@ -220,21 +220,14 @@ export default function AddExpensesScreen({ expenseToEdit, context }) {
         }
     }
 
-    const handleChange = (field, value) => {
+    const handleChange = (change) => {
+        if(typeof change !== 'object' || change === null) {
+            return onError(`Internal error. Invalid form change object: ${JSON.stringify(change)}`)
+        }
+
         context.setHasUnsavedChanges(true);
 
-        let nextFormData = {};
-
-        if (field === "_batch" && typeof value === 'object' && value !== null) {
-            nextFormData = { ...formData, ...value };
-        }
-        else if (field === 'amount') {
-            const numericValue = utils.cleanNumeric(value);
-            nextFormData = { ...formData, [field]: numericValue };
-        } else {
-            nextFormData = { ...formData, [field]: value };
-        }
-
+        const nextFormData = ({ ...formData, ...change });
         if (!utils.isEmpty(nextFormData)) {
             setFormData(nextFormData);
         }

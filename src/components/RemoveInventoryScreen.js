@@ -41,19 +41,14 @@ export default function RemoveInventoryScreen({ context, item }) {
         setValidationError(error);
     };
 
-    const handleInputChange = (name, value, type) => {
-        context.setHasUnsavedChanges(true);
-
-        let nextFormData = {};
-
-        if (name === "_batch" && typeof value === 'object' && value !== null) {
-            nextFormData = ({ ...form, ...value });
-        } else if (type === "amount") {
-            nextFormData = { ...form, [name]: utils.cleanNumeric(value) };
-        } else {
-            nextFormData = { ...form, [name]: value };
+     const handleInputChange = (change) => {
+        if(typeof change !== 'object' || change === null) {
+            return onError(`Internal error. Invalid form change object: ${JSON.stringify(change)}`)
         }
 
+        context.setHasUnsavedChanges(true);
+
+        const nextFormData = ({ ...form, ...change });
         if (!utils.isEmpty(nextFormData)) {
             setForm(nextFormData);
         }
@@ -91,16 +86,16 @@ export default function RemoveInventoryScreen({ context, item }) {
     };
 
     const onActivitySelect = (activity) => {
-        handleInputChange("activity", activity);
+        handleInputChange({"activity": activity});
     }
 
     const onBookingSelect = (booking) => {
-        handleInputChange("booking", booking);
+        handleInputChange({"booking": booking});
     }
 
     const onReasonSelect = (reason) => {
         const name = reason ? reason.name : '';
-        handleInputChange("reason", name);
+        handleInputChange({"reason": name});
     }
 
     useEffect(() => {

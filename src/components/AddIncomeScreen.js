@@ -83,25 +83,25 @@ export default function AddIncomeScreen({ customer, incomeToEdit, context }) {
             setSelectedActivity(null);
         }
 
-        handleChange("_batch", change);
+        handleChange(change);
     }
 
     const onActivitySelect = (activities) => {
         const activity = activities ? activities[0] : null;
-        handleChange("activityId", activity?.id);
+        handleChange({"activityId": activity?.id});
         setSelectedActivity(activity);
     }
 
     const onPaymentMethodSelect = (fieldName, paymentMethod) => {
         const name = paymentMethod && Array.isArray(paymentMethod) ? paymentMethod[0] : paymentMethod;
-        handleChange(fieldName, name);
+        handleChange({[fieldName]: name});
     }
 
     const onBookingSelect = (bookings) => {
         const booking = bookings ? bookings[0] : null;
         setSelectedBooking(booking);
         setSelectedActivity(null);
-        handleChange("_batch", {
+        handleChange({
             "bookingId": booking?.id,
             "activityId": null
         });
@@ -125,19 +125,14 @@ export default function AddIncomeScreen({ customer, incomeToEdit, context }) {
         setFormData(emptyForm);
     };
 
-    const handleChange = (field, value) => {
-        let nextFormData = {};
-
-        if (field === "_batch" && typeof value === 'object' && value !== null) {
-            nextFormData = { ...formData, ...value };
-        }
-        else if (field === 'amount') {
-            const numericValue = utils.cleanNumeric(value);
-            nextFormData = { ...formData, [field]: numericValue };
-        } else {
-            nextFormData = { ...formData, [field]: value };
+    const handleChange = (change) => {
+        if(typeof change !== 'object' || change === null) {
+            return onError(`Internal error. Invalid form change object: ${JSON.stringify(change)}`)
         }
 
+        context.setHasUnsavedChanges(true);
+
+        const nextFormData = ({ ...formData, ...change });
         if (!utils.isEmpty(nextFormData)) {
             setFormData(nextFormData);
         }

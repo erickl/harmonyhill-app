@@ -55,19 +55,14 @@ export default function AddTodoModal({ todoToEdit, parent, onCreated, context })
         }
     }
 
-    const handleChange = (field, value) => {
-        let nextFormData = {};
-
-        if (field === "_batch" && typeof value === 'object' && value !== null) {
-            nextFormData = { ...formData, ...value };
-        }
-        else if (field === 'amount') {
-            const numericValue = utils.cleanNumeric(value);
-            nextFormData = { ...formData, [field]: numericValue };
-        } else {
-            nextFormData = { ...formData, [field]: value };
+    const handleChange = (change) => {
+        if(typeof change !== 'object' || change === null) {
+            return onError(`Internal error. Invalid form change object: ${JSON.stringify(change)}`)
         }
 
+        context.setHasUnsavedChanges(true);
+
+        const nextFormData = ({ ...formData, ...change });
         if (!utils.isEmpty(nextFormData)) {
             setFormData(nextFormData);
         }

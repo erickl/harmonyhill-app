@@ -38,18 +38,18 @@ export default function MealForm({ context, selectedActivity, formData, handleFo
             name = teamMember;
         }
 
-        handleFormDataChange(fieldName, name);
+        handleFormDataChange({[fieldName]: name});
     }
 
     const onGuestConfirmed = (checked) => {
         if (checked) {
             if (formData.status === "pending guest confirmation") {
-                handleFormDataChange("status", "guest confirmed");
+                handleFormDataChange({"status": "guest confirmed"});
             }
         } else {
             // If status is further along, e.g. "started" or "completed", no sense in letting it go back to "pending"
             if (formData.status === "guest confirmed") {
-                handleFormDataChange("status", "pending guest confirmation");
+                handleFormDataChange({"status": "pending guest confirmation"});
             }
         }
     }
@@ -59,7 +59,7 @@ export default function MealForm({ context, selectedActivity, formData, handleFo
         const customDishes = formData.dishes.filter(dish => dish.custom === true);
         const newCustomDish = mealService.getNewCustomDish(customDishes.length + 1, "");
         formData.dishes.push(newCustomDish);
-        handleFormDataChange("dishes", formData.dishes);
+        handleFormDataChange({"dishes": formData.dishes});
     });
 
     const handleExpandCourseSection = (course) => {
@@ -253,7 +253,7 @@ export default function MealForm({ context, selectedActivity, formData, handleFo
                     id="mealComments"
                     name="comments"
                     value={formData.comments}
-                    onChange={(e) => handleFormDataChange(e.target.name, e.target.value)}
+                    onChange={(e) => handleFormDataChange({[e.target.name]: e.target.value})}
                     rows="2"
                     className="input"
                 ></textarea>

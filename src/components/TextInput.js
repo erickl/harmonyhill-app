@@ -25,7 +25,9 @@ export default function TextInput({type, name, label, value, onChange}) {
         if(type === "amount" || type === "price") {
             value = utils.cleanNumeric(value);
         }
-        if(onChange) onChange(e.target.name, value, type);
+        if(onChange) {
+            onChange({[e.target.name]: value});
+        }
     }
 
     return (
