@@ -120,11 +120,16 @@ export default function MealForm({ context, selectedActivity, formData, handleFo
         "pending guest confirmation": { "name": "Pending Guest Confirmation" },
         "guest confirmed": { "name": "Guest Confirmed" },
     };
-
-    // Cannot select yourself as the reviewer
+ 
     const reviewers = Object.keys(teamMembers).filter((r) => {
-        return r !== user.name;
-    })
+        // Cannot select activity creator as the reviewer
+        if(selectedActivity.createdBy) {
+            return r !== selectedActivity.createdBy;
+        // If this activity is being created now, not edited, you cannot select yourself (as you are the creator)
+        } else {
+            return r !== user.name;
+        }
+    });
 
     return (
         <div>

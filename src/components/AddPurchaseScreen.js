@@ -63,9 +63,14 @@ const AddPurchaseScreen = ({ customer, context }) => {
             onError(`Error: subCategory ${activityType.subCategory} selected without a category`);
         }
 
-        const initialActivityData = await activityService.getInitialActivityData(activityType);
+        const initialForm = await activityService.getInitialActivityData(activityType);
 
-        handleFormDataChange(initialActivityData);
+        // Auxiliary data
+        initialForm.house = customer.house;
+        initialForm.guestCount = customer.guestCount;
+
+        validateFormData(initialForm);
+        setFormData(initialForm);
     }
 
     const handleActivityPurchase = async () => {
@@ -124,37 +129,6 @@ const AddPurchaseScreen = ({ customer, context }) => {
 
         validateFormData(nextFormData);
     };
-
-    useEffect(() => {
-        const reviewer = selectedActivity?.category === "meal" || selectedActivity?.internal === false ? '' : "-";
-        const reviewedAt = selectedActivity?.category === "meal" || selectedActivity?.internal === false ? null : "-"
-
-        const initialForm = {
-            startingAt: null, // important for Luxon Date time to reset to null, not empty string
-            startingTime: null,
-            comments: '',
-            customerPrice: 0,
-            displayName: selectedActivity ? selectedActivity.displayName : "",
-            custom: false,
-            provider: '',
-            providerPrice: 0,
-            needsProvider: false,
-            assignedTo: '',
-            isFree: false,
-            dishes: [], // only not null when ordering meals, null for all other activities
-            status: ActivityStatus.GuestConfirmed.name,
-            statusCode: ActivityStatus.GuestConfirmed.code,
-            reviewer: reviewer,
-            reviewedAt: reviewedAt,
-
-            // Auxiliary data
-            house: customer.house,
-            guestCount: customer.guestCount,
-            internal: false,
-        };
-
-        validateFormData(initialForm);
-    }, [selectedActivity]);
 
     // fetch the menu items when the component mounts or customerID changes (ensuring updates come through without restarting the app)
     // fetching sub categories to choose from

@@ -371,6 +371,8 @@ export function dateIsSame(oldDate, newDate, ignoreTimeOfDay = false) {
     try {
         const oldDateTime = toDateTime(oldDate);
         const newDateTime = toDateTime(newDate);
+        if(!oldDateTime || !newDateTime) return false;
+
         if (ignoreTimeOfDay) {
             return oldDateTime.startOf('day').equals(newDateTime.startOf('day'));
         } else {
@@ -379,6 +381,30 @@ export function dateIsSame(oldDate, newDate, ignoreTimeOfDay = false) {
     } catch (e) {
         return false;
     }
+}
+
+export function equals(val1, val2, lvl = 0) {
+    if(lvl > 100) return false;
+    
+    if(isJsonObject(val1) && isJsonObject(val2)) {
+        for(const key in val1) {
+            if(!equals(val1[key], val2[key], lvl++)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    if(isDate(val1) && isDate(val2)) {
+        return dateIsSame(val1, val2)
+    }
+
+    if(Array.isArray(val1) && Array.isArray(val2)) {
+        return JSON.stringify(val1) === JSON.stringify(val2); 
+    }
+
+    return val1 === val2;
 }
 
 export function allToTimestamp(data, level = 0) {

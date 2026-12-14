@@ -95,13 +95,15 @@ const EditPurchaseScreen = ({ customer, activityToEdit, context, onSubmit }) => 
 
         recordChange(nextFormData);
 
-        const needsReview = activityService.needsReview(changeRecord);
-        if(needsReview) {
-            nextFormData.reviewer = null;
-            nextFormData.reviewedAt = null;
-        } else {
-            nextFormData.reviewer = activityToEdit.reviewer;
-            nextFormData.reviewedAt = activityToEdit.reviewedAt;
+        if(user.name !== activityToEdit.reviewer) {
+            const needsReview = activityService.needsReview(changeRecord);
+            if(needsReview) {
+                //nextFormData.reviewer = null;
+                nextFormData.reviewedAt = null;
+            } else {
+                nextFormData.reviewer = activityToEdit.reviewer;
+                nextFormData.reviewedAt = activityToEdit.reviewedAt;
+            }
         }
 
         if (!utils.isEmpty(nextFormData)) {

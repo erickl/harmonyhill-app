@@ -139,7 +139,7 @@ export async function update(booking, meal, mealUpdateData, onError, writes = []
     if (utils.exists(mealUpdateData, "assignedTo") && utils.isString(mealUpdateData.assignedTo) && meal.assignedTo !== mealUpdateData.assignedTo) {
         mealUpdateData.assigneeAccept = false;
         mealUpdateData.changeDescription = null;
-    }       
+    }   
 
     // Update meal data
     const mealUpdate = mapMealObject(mealUpdateData);
@@ -369,7 +369,7 @@ function mapMealObject(mealData) {
     }
 
     if (utils.exists(mealData, "reviewedAt")) {
-        meal.reviewedAt = utils.isDate(mealData?.reviewedAt) ? utils.toFireStoreTime(mealData.reviewedAt) : null;
+        meal.reviewedAt = utils.isDate(mealData?.reviewedAt) ? utils.toFireStoreTime(mealData.reviewedAt) : mealData.reviewedAt;
     }
 
     return meal;

@@ -41,18 +41,37 @@ export async function getActivityType(activity) {
 }
 
 export function getInitialActivityData(activityType) {
+    const reviewer = activityType?.category === "meal" || activityType?.internal === false ? '' : "-";
+    const reviewedAt = activityType?.category === "meal" || activityType?.internal === false ? null : "-jk"
+
     const activity = {
         category: activityType.category,
         subCategory: activityType.subCategory,
         displayName: activityType.displayName,
         customerPrice: activityType.customerPrice,
         custom: activityType.custom,
+       
         internal: activityType.internal,
         needsProvider: activityType.needsProvider || activityType.internal === false,
+        provider: '',
+        providerPrice: 0,
+
+        status: ActivityStatus.GuestConfirmed.name,
+        statusCode: ActivityStatus.GuestConfirmed.code,
+
+        reviewer: reviewer,
+        reviewedAt: reviewedAt,
+
+        isFree: false,
         assignedTo: null,
+
+        dishes: [], // only not null when ordering meals, null for all other activities
+
+        // important for Luxon Date time to reset to null, not empty string
         startingAt: null,
         startingTime: null,
         status: "guest confirmed",
+        comments:'',
     };
 
     return activity;
@@ -524,7 +543,7 @@ function mapObject(data) {
     }
 
     if (utils.exists(data, "reviewedAt")) {
-        activity.reviewedAt = utils.isDate(data?.reviewedAt) ? utils.toFireStoreTime(data.reviewedAt) : null;
+        activity.reviewedAt = utils.isDate(data?.reviewedAt) ? utils.toFireStoreTime(data.reviewedAt) : data.reviewedAt;
     }
 
     return activity;
@@ -583,9 +602,9 @@ export function validate(customer, data, isUpdate, onError, onWarning) {
 
 export function canPeerReview(activity, status) {
     // If status is started or higher, no use reviewing anymore
-    if(ActivityStatus.Started.lesserThanOrEqual(activity.status)) {
-        return false;
-    }
+    // if(ActivityStatus.Started.lesserThanOrEqual(activity.status)) {
+    //     return false;
+    // }
     if(utils.isEmpty(activity.reviewedAt)) {
         return true;
     }
@@ -611,6 +630,15 @@ export async function peerReview(booking, activity, onError, writes = []) {
     }
 
     return updateResult;
+}
+
+export function needsReview(changeRecord) {
+    const requringReviewKeys = ["dishes", "customerPrice"];
+    for(const key in requringReviewKeys) {
+        if(changeRecord[key]) {
+            return true;
+        }
+    }
 }
 
 /**
@@ -755,10 +783,10 @@ export async function getStatus(activity, onError) {
         return ActivityStatus.PendingGuestConfirmation;
     }
 
-    if(utils.isEmpty(activity.reviewedAt)) {
-        const msg = activity.reviewer ? `by ${activity.reviewer}` : "";
-        return ActivityStatus.AwaitingReview.withMessage(msg);
-    }
+    // if(utils.isEmpty(activity.reviewedAt)) {
+    //     const msg = activity.reviewer ? `by ${activity.reviewer}` : "";
+    //     return ActivityStatus.AwaitingReview.withMessage(msg);
+    // }
 
     if (activity.needsProvider === true && utils.isEmpty(activity.provider)) {
         return ActivityStatus.BookProvider;
@@ -898,7 +926,7 @@ export function canReopenActivity(activity, status) {
 }
 
 export function canStartActivity(activity, status) {
-    if(utils.isEmpty(activity.reviewedAt)) return false;
+    // if(utils.isEmpty(activity.reviewedAt)) return false;
 
     const isGoodToGo = ActivityStatus.GoodToGo.equals(status);
     if (!isGoodToGo) {
@@ -910,10 +938,10 @@ export function canStartActivity(activity, status) {
 
 export function canCompleteActivity(activity, status, stillRequirePhotos, minibarCount) {
     if (!activity.startingAt) return false;
-    if(utils.isEmpty(activity.reviewedAt)) {
-        // for activities that are already started, no need to review
-        if(!activity.startingAt) return false; 
-    }
+    // if(utils.isEmpty(activity.reviewedAt)) {
+    //     // for activities that are already started, no need to review
+    //     if(!activity.startingAt) return false; 
+    // }
 
     const activityRequiresMinibarCount = requiresMinibarCount(activity, minibarCount);
     if (activityRequiresMinibarCount) {

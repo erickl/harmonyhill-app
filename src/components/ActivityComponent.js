@@ -11,6 +11,7 @@ import * as userService from "../services/userService.js";
 import { Pencil, Trash2, Candy, UserCheck } from 'lucide-react';
 import DishesSummaryComponent from './DishesSummaryComponent.js';
 import StatusCircle from './StatusCircle.js';
+import StatusAwaitingReviewIcon from "./StatusAwaitingReviewIcon.js";
 import AlertCircle from './AlertCircle.js';
 import { useToast } from "../context/ToastContext.js";
 import { useSuccessNotification } from "../context/SuccessContext.js";
@@ -125,9 +126,9 @@ export default function ActivityComponent({ inputCustomer, activity, onActivityC
     }
 
     const handlePeerReview = () => {
-        // if(user.name !== activity.reviewer) {
-        //     return onInfo(`Awaiting review by ${activity.reviewer}`, " ");
-        // }
+        if(user.name === activity.createdBy) {
+            return onInfo(`Activity creator can't review`, " ");
+        }
 
         onConfirm("Have you double checked the guest order?", async () => {
             const updatedActivityResult = await activityService.peerReview(customer, activity, onError);
@@ -428,6 +429,15 @@ export default function ActivityComponent({ inputCustomer, activity, onActivityC
                     )}
                 </div>
 
+                {/* Older activities don't have reviewedAt, so keep explicit reviewedAt === null */}
+                {activity && activity.reviewedAt === null && (
+                    <div className="activity-header-status">
+                        <StatusAwaitingReviewIcon
+                            reviewer={activity.reviewer}
+                        />
+                    </div>
+                )}
+
                 {/* Display ongoing status of the activity */}
                 {status && (<div className="activity-header-status">
                     <StatusCircle
@@ -471,6 +481,13 @@ export default function ActivityComponent({ inputCustomer, activity, onActivityC
                         <div style={{ color: "red" }}>
                             Issue: {issueComment.comment}
                         </div>
+                    )}
+                    {/* Older activities don't have reviewedAt, so keep explicit reviewedAt === null */}
+                    {activity.reviewedAt === null && (
+                        <p>
+                            <span className="detail-label">Review: </span>
+                            <span className="notice-badge">{`Awaiting review by ${activity.reviewer}`}</span>
+                        </p>
                     )}
                     {status && !utils.isEmpty(status.message) && (
                         <p>

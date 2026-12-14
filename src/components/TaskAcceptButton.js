@@ -42,7 +42,7 @@ export default function TaskAcceptButton({ taskDate, status, assignedTo, isAccep
                                 }}
                             />
                         </motion.div>
-                        <p>Accept task?</p>
+                        <span>Accept task?</span>
                     </div>
                 ) : (
                     <div className="footer-icon">
@@ -52,7 +52,7 @@ export default function TaskAcceptButton({ taskDate, status, assignedTo, isAccep
                                 onError("Only available from 1 day before, and if all activity info is provided");
                             }}
                         />
-                        <p>Unavailable</p>
+                        <span>Unavailable</span>
                     </div>
                 )}
             </>)}
