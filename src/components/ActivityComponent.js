@@ -8,7 +8,7 @@ import "./ActivityComponent.css";
 import Spinner from './Spinner.js';
 import { getParent } from "../daos/dao.js";
 import * as userService from "../services/userService.js";
-import { Pencil, Trash2, Candy, UserCheck } from 'lucide-react';
+import { Pencil, Trash2, Candy, UserCheck, UserRoundSearch } from 'lucide-react';
 import DishesSummaryComponent from './DishesSummaryComponent.js';
 import StatusCircle from './StatusCircle.js';
 import StatusAwaitingReviewIcon from "./StatusAwaitingReviewIcon.js";
@@ -414,16 +414,7 @@ export default function ActivityComponent({ inputCustomer, activity, onActivityC
                         {activity.provider}
                     </div>
                     {showCustomerInfo === true && (
-                        <div 
-                            className="activity-header-guest"
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                context.onNavigate('customer-purchases', {
-                                    customer: customer,
-                                    context: context
-                                });
-                            }}
-                        >
+                        <div className="activity-header-guest">
                             {activity.name}
                         </div>
                     )}
@@ -600,6 +591,21 @@ export default function ActivityComponent({ inputCustomer, activity, onActivityC
                     )}
 
                     <div className="activity-component-footer">
+                        
+                        {utils.isEmpty(inputCustomer) && (
+                            <div className="activity-component-footer-icon">
+                                <UserRoundSearch 
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        context.onNavigate('customer-purchases', {
+                                            customer: customer,
+                                            context: context
+                                        });
+                                    }} 
+                                />
+                                <span>Customer</span>
+                            </div>
+                        )}
 
                         {permissions.canEditActivities && (
                             <div className="activity-component-footer-icon">
@@ -616,7 +622,7 @@ export default function ActivityComponent({ inputCustomer, activity, onActivityC
                                         });
                                     }}
                                 />
-                                <p>Edit</p>
+                                <span>Edit</span>
                             </div>
                         )}
 
