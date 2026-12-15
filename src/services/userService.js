@@ -85,6 +85,8 @@ export async function login(username, password, onError, writes = []) {
             onError(`Username or password is incorrect (3)`);
             return false;
         }
+
+        currentUser = userData;
         const email = userData.email;
         const userCredential = await signInWithEmailAndPassword(auth, email, password);
         const firebaseUser = userCredential.user;
@@ -146,6 +148,7 @@ export async function getCurrentUser() {
         if (!user) return null;
 
         currentUser = await userDao.getOne(user.uid);
+
     }
     return currentUser;
 }
@@ -215,12 +218,12 @@ export async function approve(email, writes = []) {
     
     if(!isAdmin()) return false;
 
-    const users = await userDao.get({email: email});
-    if (!users || users.length === 0) {
+    const user_ = await userDao.get({email: email});
+    if (!user_ || user_.length === 0) {
         console.error(`User ${email} not found`);
         return false;
     }
-    const user = users[0];
+    const user = user_[0];
     const result = await userDao.update(user.id, {approved: true}, writes);
     if(result === false) return false;
     
@@ -235,14 +238,14 @@ async function getUser(username) {
     if(!utils.isString(username)) return null;
     username = username.trim();
 
-    let users = await userDao.get({username: username});
-    if (!users || users.length === 0) {
-        users = await userDao.get({email: username.toLowerCase()}); // emails don't care about case
-        if (!users || users.length === 0) {
+    let user_ = await userDao.get({username: username});
+    if (!user_ || user_.length === 0) {
+        user_ = await userDao.get({email: username.toLowerCase()}); // emails don't care about case
+        if (!user_ || user_.length === 0) {
             return null;
         }
     }
-    const user = users[0];
+    const user = user_[0];
     return user;
 }
 
