@@ -114,6 +114,7 @@ export async function getOne(path, id, onError = null) {
         const snapshot = await getDoc(docRef);
         if(snapshot.exists()) {
             const doc = { ...snapshot.data(), id: snapshot.id, ref: snapshot.ref };
+            utils.allToDateTime(doc);
 
             if(doc.deletedAt) {
                 // If doc is soft deleted, only admins can see it
@@ -121,7 +122,6 @@ export async function getOne(path, id, onError = null) {
                 return isAdmin ? doc : null;
             }
             
-            utils.allToDateTime(doc);
             return doc
         }
         return null;
@@ -392,7 +392,7 @@ export async function softRemove(path, id, onError = null, writes = []) {
         };
         
         // Soft delete document
-        const updateResult = await update(path, id, updateData, false, onError, writes);
+        const updateResult = await update(path, id, updateData, true, onError, writes);
         if(updateResult === false) return false;
         
         return true;
@@ -561,8 +561,9 @@ export function jsonObjectDiffStr(obj1, obj2, level = 0) {
                     }
                 }
                 else if (val2 !== val1) {
+                    const val1Legible = utils.isDate(val1) ? utils.to_ddMMM_HHmm(val1) : val1; 
                     const val2_ = utils.isEmpty(val2) ? "[empty]" : val2;
-                    diff.push(`Updated ${key}: ${val1} -> ${val2_}`);
+                    diff.push(`Updated ${key}: ${val1Legible} -> ${val2_}`);
                 }
             } catch(e) {
                 diff.push(`Failed comparing field ${key}: ${e.message}`);
