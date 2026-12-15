@@ -395,7 +395,7 @@ export async function softRemove(path, id, onError = null, writes = []) {
         const updateResult = await update(path, id, updateData, true, onError, writes);
         if(updateResult === false) return false;
         
-        return true;
+        return updateResult;
     } catch (e) {
         if(onError) onError(`Error (s_ft) deleting document ${path}/${id}: ${e.message}`);
         return false;

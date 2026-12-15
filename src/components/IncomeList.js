@@ -31,14 +31,27 @@ export default function IncomeList({ context, title, filter, expand, subscribe, 
         onConfirm(`Are you sure you want to delete income ${incomeToDelete.id}?`, async () => {
             let result = false;
 
+            const softDelete = utils.isEmpty(incomeToDelete.deletedAt);
+
             // If the record has already been softly deleted, deleting again, will hard-delete it
-            result = incomeToDelete.deletedAt ? await incomeService.remove(incomeToDelete.id, onError) :
-                await incomeService.softRemove(incomeToDelete.id, onError);
+            result = softDelete ? await incomeService.softRemove(incomeToDelete.id, onError) : 
+                await incomeService.remove(incomeToDelete.id, onError);
 
             if (result !== false) {
                 if (subscribe) return;
                 let newIncomes = utils.deepCopy(incomes);
-                newIncomes = newIncomes.filter((income) => income.id !== incomeToDelete.id);
+
+                if(softDelete) {
+                    newIncomes = newIncomes.map((income) => {
+                        if(income.id === incomeToDelete.id) {
+                            return result; // result is updated record which includes deletedAt field
+                        } 
+                        else return income;
+                    });
+                } else {
+                    newIncomes = newIncomes.filterInternal((income) => income.id !== incomeToDelete.id);
+                }
+
                 setIncomes(newIncomes);
                 reload();
                 onSuccess();
@@ -46,16 +59,21 @@ export default function IncomeList({ context, title, filter, expand, subscribe, 
         });
     }
 
-    const handleRestore = async(income) => {
-        if (!income || utils.isEmpty(income.id)) return;
+    const handleRestore = async(incomeToRestore) => {
+        if (!incomeToRestore || utils.isEmpty(incomeToRestore.id)) return;
 
-        onConfirm(`Are you sure you want to restore income ${income.id}?`, async () => {
-            const result = await incomeService.restore(income, onError);
+        onConfirm(`Are you sure you want to restore income ${incomeToRestore.id}?`, async () => {
+            const result = await incomeService.restore(incomeToRestore, onError);
 
             if (result !== false) {
                 if (subscribe) return;
                 let newIncomes = utils.deepCopy(incomes);
-                newIncomes.push(income);
+                newIncomes = newIncomes.map((income) => {
+                    if(income.id === incomeToRestore.id) {
+                        return result; // result is updated record
+                    }
+                    else return income;
+                });
                 setIncomes(newIncomes);
                 reload();
                 onSuccess();

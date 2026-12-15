@@ -25,16 +25,22 @@ export default function ExpenseList({ context, title, filter, expand, subscribe,
         setExpand(prev => !prev);
     }
 
-    const handleRestore = async(expense) => {
-        if (!expense || utils.isEmpty(expense.id)) return;
+    const handleRestore = async(expenseToRestore) => {
+        if (!expenseToRestore || utils.isEmpty(expenseToRestore.id)) return;
 
-        onConfirm(`Are you sure you want to restore expense ${expense.id}?`, async () => {
-            const result = await expenseService.restore(expense, onError);
+        onConfirm(`Are you sure you want to restore expense ${expenseToRestore.id}?`, async () => {
+            const result = await expenseService.restore(expenseToRestore, onError);
 
             if (result !== false) {
                 if (subscribe) return;
                 let newExpenses = utils.deepCopy(expenses);
-                newExpenses.push(expense);
+                newExpenses = newExpenses.map((expense) => {
+                    if(expense.id === expenseToRestore.id) {
+                        return result; // result is updated record
+                    }
+                    else return expense;
+                });
+                
                 setExpenses(newExpenses);
                 reload();
                 onSuccess();
@@ -48,13 +54,26 @@ export default function ExpenseList({ context, title, filter, expand, subscribe,
         onConfirm(`Are you sure you want to delete expense ${expenseToDelete.id}?`, async () => {
             let result = false;
 
+            const softDelete = utils.isEmpty(expenseToDelete.deletedAt);
+
             // If the record has already been softly deleted, deleting again, will hard-delete it
-            result = expenseToDelete.deletedAt ? await expenseService.remove(expenseToDelete.id, onError) :
-                await expenseService.softRemove(expenseToDelete.id, onError);
+            result = softDelete ? await expenseService.softRemove(expenseToDelete.id, onError) :
+                await expenseService.remove(expenseToDelete.id, onError);
+                
             if (result !== false) {
                 if (subscribe) return;
                 let newExpenses = utils.deepCopy(expenses);
-                newExpenses = newExpenses.filterInternal((expense) => expense.id !== expenseToDelete.id);
+                if(softDelete) {
+                    newExpenses = newExpenses.map((expense) => {
+                        if(expense.id === expenseToDelete.id) {
+                            return result; // result is updated record which includes deletedAt field
+                        } 
+                        else return expense;
+                    });
+                } else {
+                    newExpenses = newExpenses.filterInternal((expense) => expense.id !== expenseToDelete.id);
+                }
+                
                 setExpenses(newExpenses);
                 reload();
                 onSuccess();
