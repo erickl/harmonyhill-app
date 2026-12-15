@@ -11,9 +11,10 @@ export default function SubTaskList({context, parent}) {
     const {onError} = useToast();
 
     useEffect(() => {
+        const filter = {};
         const unsubscribe = subTaskService.subscribe(parent, newRecords => {
             setSubTasks(newRecords);
-        }, onError);
+        }, filter, onError);
            
         return () => {
             if(unsubscribe) unsubscribe();

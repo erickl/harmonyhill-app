@@ -1,17 +1,30 @@
 import * as dao from "./dao.js";
+import { where, orderBy, or } from 'firebase/firestore';
+import * as utils from "../utils.js";
 
-export function subscribe(parent, setDocs, onError) {
+export function subscribe(parent, setDocs, options, onError) {
     const path = dao.getPath(parent);
     path.push(parent.id, dao.constant.SUB_TASKS);
-    return dao.subscribe(path, setDocs, {}, onError);
+    const filters = createQuery(options);
+    return dao.subscribe(path, setDocs, filters, onError);
 }
 
-export async function get(parent, onError) {
+export async function get(parent, options, onError) {
     const path = dao.getPath(parent);
     path.push(parent.id, dao.constant.SUB_TASKS);
-    const filter = {};
-    const subTasks = await dao.get(path, filter, {}, -1, onError);
+    const filters = createQuery(options);
+    const subTasks = await dao.get(path, filters, {}, -1, onError);
     return subTasks;
+}
+
+export async function getAll(options, onError) {
+    const filters = createQuery(options);
+    return await dao.getSubCollections(dao.constant.SUB_TASKS, filters, {}, onError);
+}
+
+export function subscribeAll(setDocs, options, onError) {
+    const filters = createQuery(options);
+    return dao.subscribeAll(dao.constant.SUB_TASKS, setDocs, filters, onError);
 }
 
 export async function add(parent, subTask, onError, writes) {
@@ -29,4 +42,17 @@ export async function update(subTask, data, onError, writes) {
 export async function remove(subTask, onError, writes) {
     const path = dao.getPath(subTask);
     return await dao.remove(path, subTask.id, onError, writes);
+}
+
+function createQuery(options) {
+    const filters = [];
+
+    if(utils.exists(options, "date")) {
+        const dateStart = options.date.startOf('day');
+        const dateEnd = options.date.endOf('day');
+        filters.push(where("deadlineAt", ">=", utils.toFireStoreTime(dateStart)));
+        filters.push(where("deadlineAt", "<=", utils.toFireStoreTime(dateEnd)));
+    }
+
+    return filters;
 }
