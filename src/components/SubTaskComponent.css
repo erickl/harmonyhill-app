@@ -3,7 +3,7 @@
     flex-direction: column;
     /* align-items: center; */
     overflow-x: scroll;
-    background-color: #dad4d4;
+    background-color: #eeeded;
     box-shadow: 5px 5px 10px -1px rgb(218, 222, 222);
     border-top-right-radius: 1rem;
     border-top-left-radius: 1rem;
@@ -17,4 +17,16 @@
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
+}
+
+.box-header-end {
+    display: flex;
+    flex-direction: row;
+    gap: 1rem;
+    justify-content: center;
+}
+
+.box-body {
+    padding-bottom: 0.5rem;
+    padding-left: 0.5rem;
 }

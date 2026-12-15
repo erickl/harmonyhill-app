@@ -1,5 +1,11 @@
 import * as dao from "./dao.js";
 
+export function subscribe(parent, setDocs, onError) {
+    const path = dao.getPath(parent);
+    path.push(parent.id, dao.constant.SUB_TASKS);
+    return dao.subscribe(path, setDocs, {}, onError);
+}
+
 export async function get(parent, onError) {
     const path = dao.getPath(parent);
     path.push(parent.id, dao.constant.SUB_TASKS);

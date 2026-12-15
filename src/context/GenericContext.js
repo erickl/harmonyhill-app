@@ -6,10 +6,12 @@ const GenericContext = createContext();
 export function GenericProvider({ children }) {
     const [header, setHeader] = useState(null);
     const [data, setData] = useState(null);
+    const [hideOnClick, setHideOnClick] = useState(true);
 
-    const onDisplayPopup = (header, data) => {
+    const onDisplayPopup = (header, data, hideOnClick = true) => {
         setHeader(header);
         setData(data);
+        setHideOnClick(hideOnClick);
     }
     
     const hidePopup = () => {
@@ -18,10 +20,12 @@ export function GenericProvider({ children }) {
     }
 
     return (
-        <GenericContext.Provider value={{ onDisplayPopup }}>
+        <GenericContext.Provider value={{ onDisplayPopup, hidePopup }}>
             {children}
             {data && (
-                <div className="modal-overlay" onClick={() => hidePopup()}>
+                <div className="modal-overlay" onClick={() => {
+                    if(hideOnClick) hidePopup();
+                }}>
                     <div className="modal-box">
                         <h2>{header}</h2>
                         <div style={{ textAlign: 'left' }}>
@@ -35,5 +39,6 @@ export function GenericProvider({ children }) {
 }
 
 export function useGenericModal() {
-    return useContext(GenericContext);
+    const context = useContext(GenericContext);
+    return context;
 }

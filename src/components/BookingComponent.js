@@ -8,6 +8,7 @@ import * as subTaskService from "../services/subTaskService.js";
 import SubTaskList from './SubTaskList.js';
 import MetaInfo from './MetaInfo.js';
 import "./BookingComponent.css";
+import AddSubTaskButton from './AddSubTaskButton.js';
 
 export default function BookingComponent({ customer, handleDeleteBooking, context }) {
     const [expanded, setExpanded] = useState(false);
@@ -99,13 +100,7 @@ export default function BookingComponent({ customer, handleDeleteBooking, contex
                     <div className="booking-component-footer">
                         {context.enableSubTasks && (
                             <div className="booking-component-footer-icon">
-                                <Plus
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        subTaskService.add(customer, {title:"Test"}, onError);
-                                    }}
-                                />
-                                <p>Add Task</p>
+                                <AddSubTaskButton context={context} parent={customer} />
                             </div>
                         )}
 
@@ -117,7 +112,7 @@ export default function BookingComponent({ customer, handleDeleteBooking, contex
                                         context.onNavigate("edit-customer", { customer: customer });
                                     }}
                                 />
-                                <p>Edit</p>
+                                <span>Edit</span>
                             </div>
                         )}
 
@@ -129,7 +124,7 @@ export default function BookingComponent({ customer, handleDeleteBooking, contex
                                         handleDeleteBooking(customer);
                                     }}
                                 />
-                                <p>Delete</p>
+                                <span>Delete</span>
                             </div>
                         )}
                     </div>

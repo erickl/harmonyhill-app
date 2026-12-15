@@ -3,6 +3,7 @@ import SubTaskComponent from './SubTaskComponent.js';
 import * as subTaskService from "../services/subTaskService.js";
 import { useToast } from '../context/ToastContext.js';
 import { Plus } from 'lucide-react';
+import { uploadBytes } from 'firebase/storage';
 
 export default function SubTaskList({context, parent}) {
     const [subTasks, setSubTasks] = useState([]);
@@ -10,10 +11,13 @@ export default function SubTaskList({context, parent}) {
     const {onError} = useToast();
 
     useEffect(() => {
-        (async() => {
-            const subTasks_ = await subTaskService.get(parent, onError);
-            setSubTasks(subTasks_);
-        })();
+        const unsubscribe = subTaskService.subscribe(parent, newRecords => {
+            setSubTasks(newRecords);
+        }, onError);
+           
+        return () => {
+            if(unsubscribe) unsubscribe();
+        };
     }, [parent]);
 
     return (
