@@ -73,6 +73,23 @@ export async function update(id, data, onError, writes = []) {
     return updateResult;
 }
 
+export async function restore(expense, onError, writes = []) {
+    const commit = decideCommit(writes);
+
+    const data = {
+        deletedAt : null,
+        deletedBy : null,
+    };
+
+    const updateResult = await expenseDao.update(expense.id, data, onError, writes);
+
+    if (commit) {
+        if ((await commitTx(writes, onError)) === false) return false;
+    }
+
+    return updateResult;
+}
+
 export async function downloadExpenseReceipts(toFilename, filters, onProgress, onError) {
     let expenses = await get(filters, onError);
     expenses = expenses.filter((expense) => utils.isEmpty(expense.deletedAt));

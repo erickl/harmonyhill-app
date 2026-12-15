@@ -25,6 +25,22 @@ export default function ExpenseList({ context, title, filter, expand, subscribe 
         setExpand(prev => !prev);
     }
 
+    const handleRestore = async(expense) => {
+        if (!expense || utils.isEmpty(expense.id)) return;
+
+        onConfirm(`Are you sure you want to restore expense ${expense.id}?`, async () => {
+            const result = await expenseService.restore(expense, onError);
+
+            if (result !== false) {
+                if (subscribe) return;
+                let newExpenses = utils.deepCopy(expenses);
+                newExpenses.push(expense);
+                setExpenses(newExpenses);
+                onSuccess();
+            }
+        });
+    }
+
     const handleDeleteExpense = async (expenseToDelete) => {
         if (!expenseToDelete || utils.isEmpty(expenseToDelete.id)) return;
 
@@ -109,6 +125,7 @@ export default function ExpenseList({ context, title, filter, expand, subscribe 
                                 <ExpenseComponent
                                     expense={expense}
                                     handleDelete={handleDeleteExpense}
+                                    handleRestore={handleRestore}
                                     context={context}
                                 />
                             </React.Fragment>

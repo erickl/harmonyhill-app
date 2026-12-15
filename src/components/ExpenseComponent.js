@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import * as utils from "../utils.js";
-import { Pencil, Trash2, Flag } from 'lucide-react';
+import { Pencil, Trash2, Flag, ArchiveRestore } from 'lucide-react';
 import Spinner from './Spinner.js';
 import MetaInfo from './MetaInfo.js';
 import IssueFlagButton from './IssueFlagButton.js';
@@ -13,7 +13,7 @@ import { useToast } from "../context/ToastContext.js";
 import { useSuccessNotification } from '../context/SuccessContext.js';
 import "./ExpenseComponent.css";
 
-export default function ExpenseComponent({ expense, handleDelete, context }) {
+export default function ExpenseComponent({ expense, handleDelete, handleRestore, context }) {
     const [displayedReceipt, setDisplayedReceipt] = useState(null);
     const [expanded, setExpanded] = useState(false);
     const [loading, setLoading] = useState(false);
@@ -143,6 +143,18 @@ export default function ExpenseComponent({ expense, handleDelete, context }) {
                                 <p>Delete</p>
                             </div>
                         )}
+                        {permissions.isAdmin && !utils.isEmpty(expense.deletedAt) && (
+                            <div className="expense-body-footer-icon">
+                                <ArchiveRestore
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleRestore(expense);
+                                    }}
+                                />
+                                <p>Restore</p>
+                            </div>
+                        )}
+
                         <div className="expense-body-footer-icon">
                             <img
                                 className="expense-thumbnail"
