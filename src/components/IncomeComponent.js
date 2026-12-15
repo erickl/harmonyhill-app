@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import * as utils from "../utils.js";
-import { Pencil, Trash2, Flag } from 'lucide-react';
+import { Pencil, Trash2, Flag, ArchiveRestore } from 'lucide-react';
 import Spinner from './Spinner.js';
 import MetaInfo from './MetaInfo.js';
 import IssueFlagButton from './IssueFlagButton.js';
@@ -12,7 +12,7 @@ import { useToast } from "../context/ToastContext.js";
 import { useSuccessNotification } from '../context/SuccessContext.js';
 import "./IncomeComponent.css";
 
-export default function IncomeComponent({ income, handleDelete, context }) {
+export default function IncomeComponent({ income, handleDelete, handleRestore, context }) {
     const [expanded, setExpanded] = useState(false);
     const [loading, setLoading] = useState(false);
     const [booking, setBooking] = useState(null);
@@ -125,6 +125,18 @@ export default function IncomeComponent({ income, handleDelete, context }) {
                                 <p>Delete</p>
                             </div>
                         )}
+                        {permissions.isAdmin && !utils.isEmpty(income.deletedAt) && (
+                            <div className="expense-body-footer-icon">
+                                <ArchiveRestore
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleRestore(income);
+                                    }}
+                                />
+                                <p>Restore</p>
+                            </div>
+                        )}
+
                     </div>
                     <MetaInfo document={income} />
                 </div>

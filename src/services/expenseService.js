@@ -73,6 +73,7 @@ export async function update(id, data, onError, writes = []) {
     return updateResult;
 }
 
+// Restore soft-deleted records
 export async function restore(expense, onError, writes = []) {
     const commit = decideCommit(writes);
 

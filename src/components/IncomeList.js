@@ -46,6 +46,23 @@ export default function IncomeList({ context, title, filter, expand, subscribe, 
         });
     }
 
+    const handleRestore = async(income) => {
+        if (!income || utils.isEmpty(income.id)) return;
+
+        onConfirm(`Are you sure you want to restore income ${income.id}?`, async () => {
+            const result = await incomeService.restore(income, onError);
+
+            if (result !== false) {
+                if (subscribe) return;
+                let newIncomes = utils.deepCopy(incomes);
+                newIncomes.push(income);
+                setIncomes(newIncomes);
+                reload();
+                onSuccess();
+            }
+        });
+    }
+
     const fetchIncomes = async () => {
         setLoading(prev => !prev);
         const uploadedIncomes = await incomeService.get(filter, onError);
@@ -110,6 +127,7 @@ export default function IncomeList({ context, title, filter, expand, subscribe, 
                                 <IncomeComponent
                                     income={income}
                                     handleDelete={handleDeleteIncome}
+                                    handleRestore={handleRestore}
                                     context={context}
                                 />
                             </React.Fragment>

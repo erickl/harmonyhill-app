@@ -68,6 +68,24 @@ export async function softRemove(id, onError, writes = []) {
     return result;
 }
 
+// Restore soft-deleted records
+export async function restore(income, onError, writes = []) {
+    const commit = decideCommit(writes);
+
+    const data = {
+        deletedAt : null,
+        deletedBy : null,
+    };
+
+    const updateResult = await incomeDao.update(income.id, data, onError, writes);
+
+    if (commit) {
+        if ((await commitTx(writes, onError)) === false) return false;
+    }
+
+    return updateResult;
+}
+
 export async function update(id, data, onError, writes = []) {
     const commit = decideCommit(writes);
 
