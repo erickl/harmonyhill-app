@@ -37,6 +37,12 @@ export default function ExpensesScreen({ context }) {
         "paymentMethod": "string",
     };
 
+    let filter = {};
+    if (!permissions.isAdmin) {
+        // While the manager just is concerned with petty cash, he has no reason to see all bank transfers
+        filter["paymentMethod"] = "cash";
+    }
+
     const onFilterValuesSubmit = (filterValues) => {
         setCustomInterval({
             after: filterValues.after,
@@ -62,20 +68,14 @@ export default function ExpensesScreen({ context }) {
         const x = 1; // todo, if success = true, display onSuccess?
     }
 
+    const loadTotals = async () => {
+        const pettyCashSum = await ledgerService.getPettyCashBalance(null, onError);
+        setPettyCash(pettyCashSum);
+        const expenseSum = await ledgerService.getCurrentTotalExpenses(filter, onError);
+        setExpenseSum(expenseSum);
+    }
+
     useEffect(() => {
-        let filter = {};
-        if (!permissions.isAdmin) {
-            // While the manager just is concerned with petty cash, he has no reason to see all bank transfers
-            filter["paymentMethod"] = "cash";
-        }
-
-        const loadTotals = async () => {
-            const pettyCashSum = await ledgerService.getPettyCashBalance(null, onError);
-            setPettyCash(pettyCashSum);
-            const expenseSum = await ledgerService.getCurrentTotalExpenses(filter, onError);
-            setExpenseSum(expenseSum);
-        }
-
         const loadData = async () => {
             const lastClosedPettyCashRecord = await ledgerService.getLastClosedPettyCashRecord(null, onError);
 
@@ -108,6 +108,10 @@ export default function ExpensesScreen({ context }) {
     const downloadIconStyle = {
         marginRight: "1rem"
     }
+
+    const reload = () => {
+        loadTotals();
+    };
 
     return (
         <div className="fullscreen">
@@ -166,6 +170,7 @@ export default function ExpensesScreen({ context }) {
                             filter={pendingApprovalFilter}
                             expand={true}
                             subscribe={true}
+                            reload={reload}
                         />
                     )}
 
@@ -176,6 +181,7 @@ export default function ExpensesScreen({ context }) {
                             filter={issuesFilter}
                             expand={true}
                             subscribe={true}
+                            reload={reload}
                         />
                     )}
                 </>)}
@@ -186,6 +192,7 @@ export default function ExpensesScreen({ context }) {
                         title={"Custom"}
                         filter={customInterval}
                         expand={true}
+                        reload={reload}
                     />
                 ) : (<>
                     {recentFilter && (
@@ -195,6 +202,7 @@ export default function ExpensesScreen({ context }) {
                             filter={recentFilter}
                             expand={true}
                             subscribe={true}
+                            reload={reload}
                         />
                     )}
 
@@ -203,6 +211,7 @@ export default function ExpensesScreen({ context }) {
                             context={context}
                             title={"Previous"}
                             filter={pastFilter}
+                            reload={reload}
                         />
                     )}
                 </>)}

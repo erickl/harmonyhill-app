@@ -7,7 +7,7 @@ import { useSuccessNotification } from "../context/SuccessContext.js";
 import { useConfirmationModal } from "../context/ConfirmationContext.js";
 import ExpenseComponent from "./ExpenseComponent.js";
 
-export default function ExpenseList({ context, title, filter, expand, subscribe }) {
+export default function ExpenseList({ context, title, filter, expand, subscribe, reload }) {
     const [filterInternal, setFilterInternal] = useState(filter);
     const [expenses, setExpenses] = useState([]);
     const [loading, setLoading] = useState(false);
@@ -36,6 +36,7 @@ export default function ExpenseList({ context, title, filter, expand, subscribe 
                 let newExpenses = utils.deepCopy(expenses);
                 newExpenses.push(expense);
                 setExpenses(newExpenses);
+                reload();
                 onSuccess();
             }
         });
@@ -55,6 +56,7 @@ export default function ExpenseList({ context, title, filter, expand, subscribe 
                 let newExpenses = utils.deepCopy(expenses);
                 newExpenses = newExpenses.filterInternal((expense) => expense.id !== expenseToDelete.id);
                 setExpenses(newExpenses);
+                reload();
                 onSuccess();
             }
         });
@@ -74,6 +76,7 @@ export default function ExpenseList({ context, title, filter, expand, subscribe 
             const unsubscribe = expenseService.subscribe((liveExpenses) => {
                 liveExpenses.sort((e1, e2) => e2.purchasedAt - e1.purchasedAt);
                 setExpenses(liveExpenses);
+                reload();
                 setLastUpdate(utils.to_HHmm());
                 setLoading(false);
             }, filter, onError);

@@ -49,21 +49,21 @@ export default function IncomeScreen({ customer, context }) {
         });
     };
 
+    const getCashFlow = async () => {
+        const pettyCashSum = await ledgerService.getPettyCashBalance(null, onError);
+        setPettyCash(pettyCashSum);
+
+        const incomeSum = await ledgerService.getCurrentTotalIncomes(onError);
+        setIncomeSum(incomeSum);
+    }
+
     useEffect(() => {
         let filter = {};
 
         if (!permissions.canSeeTransferIncomes) {
             // While the manager just is concerned with petty cash, he has no reason to see all bank transfers
             filter["paymentMethod"] = "cash";
-        }
-
-        const getCashFlow = async () => {
-            const pettyCashSum = await ledgerService.getPettyCashBalance(null, onError);
-            setPettyCash(pettyCashSum);
-
-            const incomeSum = await ledgerService.getCurrentTotalIncomes(onError);
-            setIncomeSum(incomeSum);
-        }
+        } 
 
         const loadData = async () => {
             if (customer) {
@@ -97,6 +97,10 @@ export default function IncomeScreen({ customer, context }) {
     }, []);
 
     const incomeFromText = customer ? `: ${customer.name}` : "";
+
+    const reload = () => {
+        getCashFlow();
+    };
 
     return (
         <div className="fullscreen">
@@ -151,6 +155,7 @@ export default function IncomeScreen({ customer, context }) {
                         title={"Custom"}
                         filter={customInterval}
                         expand={true}
+                        reload={reload}
                     />
                 ) : (<>
                     {/* No filtering is used */}
@@ -161,6 +166,7 @@ export default function IncomeScreen({ customer, context }) {
                             filter={customerFilter}
                             subscribe={true}
                             expand={true}
+                            reload={reload}
                         />
                     )}
 
@@ -171,6 +177,7 @@ export default function IncomeScreen({ customer, context }) {
                             filter={recentFilter}
                             subscribe={true}
                             expand={true}
+                            reload={reload}
                         />
                     )}
 
@@ -179,6 +186,7 @@ export default function IncomeScreen({ customer, context }) {
                             title={"Previous"}
                             context={context}
                             filter={pastFilter}
+                            reload={reload}
                         />
                     )}
                 </>

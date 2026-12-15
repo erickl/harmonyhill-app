@@ -8,7 +8,7 @@ import { useSuccessNotification } from "../context/SuccessContext.js";
 import { useConfirmationModal } from "../context/ConfirmationContext.js";
 import IncomeComponent from "./IncomeComponent.js";
 
-export default function IncomeList({ context, title, filter, expand, subscribe }) {
+export default function IncomeList({ context, title, filter, expand, subscribe, reload }) {
     const [incomes, setIncomes] = useState([]);
     const [loading, setLoading] = useState(false);
     const [lastUpdate, setLastUpdate] = useState(null);
@@ -40,6 +40,7 @@ export default function IncomeList({ context, title, filter, expand, subscribe }
                 let newIncomes = utils.deepCopy(incomes);
                 newIncomes = newIncomes.filter((income) => income.id !== incomeToDelete.id);
                 setIncomes(newIncomes);
+                reload();
                 onSuccess();
             }
         });
@@ -58,6 +59,7 @@ export default function IncomeList({ context, title, filter, expand, subscribe }
                 liveIncomes.sort((e1, e2) => e2.receivedAt - e1.receivedAt);
                 setIncomes(liveIncomes);
                 setLastUpdate(utils.to_HHmm());
+                reload();
                 setLoading(false);
             }, filter, onError);
 
