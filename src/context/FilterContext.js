@@ -3,6 +3,7 @@ import * as utils from "../utils.js";
 import MyDatePicker from "../components/MyDatePicker.js";
 import TextInput from "../components/TextInput.js";
 import ButtonsFooter from "../components/ButtonsFooter.js";
+import { useToast } from "./ToastContext.js";
 
 const FilterContext = createContext();
 
@@ -17,6 +18,8 @@ export function FilterProvider({ children }) {
     const [filters, setFilters] = useState({});
     const [values, setValues] = useState({});
     const [onSubmitFilters, setOnSubmitFilters] = useState(null);
+
+    const {onError} = useToast();
 
     const onFilter = (filters, onSubmitFiltersCallback) => {
         setShowPopup(true);
@@ -35,18 +38,13 @@ export function FilterProvider({ children }) {
         }
     }
 
-    const handleInputChange = (name, value, type) => {
-        let nextValues = {};
-        
-        if (name === "_batch" && typeof value === 'object' && value !== null) {
-            nextValues = ({ ...values, ...value });
-        } else if(type === "amount") {
-            nextValues = { ...values, [name]: utils.cleanNumeric(value)};
-        } else {
-            nextValues = { ...values, [name]: value };
+    const handleInputChange = (change) => {
+        if(typeof change !== 'object' || change === null) {
+            return onError(`Internal error. Invalid form change object: ${JSON.stringify(change)}`)
         }
-        
-        if(!utils.isEmpty(nextValues)) {
+
+        const nextValues = ({ ...values, ...change });
+        if (!utils.isEmpty(nextValues)) {
             setValues(nextValues);
         }
     };

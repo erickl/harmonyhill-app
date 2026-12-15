@@ -75,7 +75,7 @@ export async function update(id, data, onError, writes = []) {
 
 export async function downloadExpenseReceipts(toFilename, filters, onProgress, onError) {
     let expenses = await get(filters, onError);
-    expenses = expenses.filter((expense) => utils.isEmpty(expenses.deletedAt));
+    expenses = expenses.filter((expense) => utils.isEmpty(expense.deletedAt));
     const filePaths = expenses.map((expense) => expense.fileName);
     const success = await storageDao.downloadAllZipped(toFilename, filePaths, onProgress, onError);
     return success;
