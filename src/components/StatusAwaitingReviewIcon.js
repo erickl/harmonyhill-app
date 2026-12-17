@@ -1,7 +1,7 @@
 import { gapi } from "gapi-script";
 import { UserCheck } from "lucide-react";
     
-export default function StatusAwaitingReviewIcon({ reviewer, size = 24, color = "gray" }) {
+export default function StatusAwaitingReviewIcon({ reviewer, size = 20, color = "gray" }) {
     const style = { 
         position      : "relative", 
         width         : size, 
@@ -15,15 +15,16 @@ export default function StatusAwaitingReviewIcon({ reviewer, size = 24, color = 
 
     const symbolStyle = { 
         position: "absolute", 
-        //left: 7.5,
-       top: 5, 
+        left: -3,
+        top: 17, 
         color: "black",
+        fontSize:"0.7rem",
     }
 
     return (
         <div style={style}>
             <UserCheck size={size} color={color} margins={0} />
-            <p style={symbolStyle}>{reviewer}</p>
+            <span style={symbolStyle}>{reviewer}</span>
         </div>
     )
 };

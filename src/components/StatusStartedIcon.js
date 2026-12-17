@@ -1,4 +1,4 @@
-export default function StatusStartedIcon({ size = 30, color = "green", onClick }) {
+export default function StatusStartedIcon({ size = 25, color = "green", onClick }) {
     const style = { 
         position      : "relative", 
         width         : size, 

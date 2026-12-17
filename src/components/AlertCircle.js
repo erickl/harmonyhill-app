@@ -6,7 +6,7 @@ export default function AlertCircle({status, message, onClick}) {
 
     let symbol = "!";
 
-    const size = 2;
+    const size = 1.4;
 
     const common = {
         width           : `${size}rem`,

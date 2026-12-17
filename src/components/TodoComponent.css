@@ -1,39 +1,4 @@
 
-.activity-header {
-    position: relative;
-    display: flex;
-    justify-content: space-between;
-    align-items: stretch;
-    margin-top: 0.5rem;
-    background: #f5f5f5;   /* subtle header background */
-    /* border: 1px solid #ddd; */
-    cursor: pointer; /* if clickable */
-}
-
-.activity-header-left {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-
-.activity-header-right {
-  display: flex;
-  flex-direction: column; /* stack name + provider + guest */
-  flex: 1; /* take up the remaining space */
-  background-color: lightgrey;
-  padding: 0.5rem;
-}
-
-.activity-header-status {
-    background-color: lightgrey;
-    display: flex;
-    flex-direction: column; 
-    align-items: center;
-    justify-content: center;  
-    padding: 0.5rem; 
-    z-index:10000;
-}
-
 .todo-header-top-left {
     flex: 1;                    
     display: flex;   
@@ -43,47 +8,6 @@
     color: white;
     background-color: rgb(224, 123, 140);    
     padding: 0.8rem 0.25rem 0.8rem 0.25rem;           
-}
-
-.activity-header-assignee {
-    flex: 1;                    
-    display: flex;              
-    align-items: center;        
-    justify-content: center;    
-    color: white; 
-    padding: 0.5rem;
-}
-
-.activity-header-time {
-    background-color: grey;
-    color: white;
-    font-weight: bold;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;  
-    white-space: nowrap; 
-    padding: 0.5rem;
-}
-
-.activity-header-name {
-    display: flex;              
-    align-items: center;        
-    justify-content: left; 
-    font-size: 20px;
-    font-weight: bold;
-}
-
-.activity-header-provider {
-    display: flex;              
-    align-items: center;        
-    justify-content: left; 
-}
-
-.activity-header-guest {
-    display: flex;              
-    align-items: center;        
-    justify-content: left; 
 }
 
 .todo-box {

@@ -99,7 +99,7 @@
 }
 
 .card-content {
-    padding: 1rem;
+    padding: clamp(0.2rem, 1.2vw, 2rem);
     /* flex: 1; */
     overflow-y: auto;
     overflow-x: clip;

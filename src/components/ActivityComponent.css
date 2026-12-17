@@ -58,6 +58,7 @@
 .activity-completed-overlay {
   position: absolute;
   inset: 0;
+  padding: 0rem;
   background-color: rgba(0, 0, 0, 0.15); /* dim background */
   z-index: 10000; /* make sure it's on top */
 }
@@ -74,6 +75,7 @@
     display: flex;
     justify-content: space-between;
     align-items: stretch;
+    padding: 0rem;
     margin-top: 0.5rem;
     background: #f5f5f5;   /* subtle header background */
     /* border: 1px solid #ddd; */
@@ -82,25 +84,45 @@
 
 .activity-header-left {
   display: flex;
+  
   flex-direction: column;
   justify-content: space-between;
 }
 
+.activity-header-left-2 {
+    display: flex;
+    padding: 0rem;
+    flex-direction: column;
+    justify-content: space-evenly;
+}
+
 .activity-header-right {
     display: flex;
-    flex-direction: column; /* stack name + provider + guest */
-    flex: 1; /* take up the remaining space */
-    background-color: lightgrey;
-    padding: 0.5rem;
+    flex: 1;
+    flex-direction: column;
+    padding: 0rem;
+}
+
+.activity-header-right-upper {
+    display: flex;
+    flex-direction: column; /* stack name + provider + guest */  
+}
+
+.activity-header-right-lower {
+    display: flex;
+    gap:0rem;
+    padding-bottom: 0.2rem;
+    justify-content: flex-end;
+    flex-direction: row; /* stack name + provider + guest */
 }
 
 .activity-header-status {
-    background-color: lightgrey;
+    
     display: flex;
     flex-direction: column; 
     align-items: center;
     justify-content: center;  
-    padding: 0.5rem; 
+    padding: 0.3rem; 
     z-index:10000;
 }
 
@@ -122,34 +144,48 @@
     padding: 0.5rem;
 }
 
+.activity-header-icon {
+    display: flex;
+    flex-direction: row;
+    flex: 0.5;
+    justify-content: center;
+    align-items: center;
+}
+
 .activity-header-time {
     background-color: grey;
+    flex: 0.4;
     color: white;
+    font-size: 0.9rem;
     font-weight: bold;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;  
     white-space: nowrap; 
-    padding: 0.5rem;
+    padding: 0.3rem;
 }
 
 .activity-header-name {
     display: flex;              
     align-items: center;        
     justify-content: left; 
-    font-size: 20px;
+    padding-top: 0.3rem;
+    padding-left: 0.3rem;
+    font-size: 1.3rem;
     font-weight: bold;
 }
 
 .activity-header-provider {
     display: flex;              
-    align-items: center;        
+    align-items: center;  
+    padding-left: 0.3rem;      
     justify-content: left; 
 }
 
 .activity-header-guest {
     display: flex;              
-    align-items: center;        
+    align-items: center;  
+    padding-left: 0.3rem;      
     justify-content: left; 
 }

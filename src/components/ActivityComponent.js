@@ -8,7 +8,7 @@ import "./ActivityComponent.css";
 import Spinner from './Spinner.js';
 import { getParent } from "../daos/dao.js";
 import * as userService from "../services/userService.js";
-import { Pencil, Trash2, Candy, UserCheck, UserRoundSearch } from 'lucide-react';
+import { Pencil, Trash2, Candy, UserCheck, UserRoundSearch, ForkKnife, Car, SquareActivity } from 'lucide-react';
 import DishesSummaryComponent from './DishesSummaryComponent.js';
 import StatusCircle from './StatusCircle.js';
 import StatusAwaitingReviewIcon from "./StatusAwaitingReviewIcon.js";
@@ -400,53 +400,68 @@ export default function ActivityComponent({ inputCustomer, activity, onActivityC
                     />
                 </div>
 
-                <div className="activity-header-time">
-                    <span className="preserve-whitespaces">
-                        {activity.startingAt_HHmm ? activity.startingAt_HHmm : "TBD"}
-                    </span>
+                <div className='activity-header-left-2'>
+                    <div className="activity-header-icon">
+                        {activity.category === "meal" ? (
+                            <ForkKnife />
+                        ) : activity.category === "transport" ? (
+                           <Car size={35} />
+                        ) : ( <SquareActivity /> )}
+                    </div>
+                    <div className="activity-header-time">
+                        <span className="preserve-whitespaces">
+                            {activity.startingAt_HHmm ? activity.startingAt_HHmm : "TBD"}
+                        </span>
+                    </div>
                 </div>
 
                 <div className="activity-header-right">
-                    <div className="activity-header-name">
-                        {activity.displayName}
-                    </div>
-                    <div className="activity-header-provider">
-                        {activity.provider}
-                    </div>
-                    {showCustomerInfo === true && (
-                        <div className="activity-header-guest">
-                            {activity.name}
+                    <div className="activity-header-right-upper">
+                        <div className="activity-header-name">
+                            {activity.displayName}
                         </div>
-                    )}
-                </div>
-
-                {/* Older activities don't have reviewedAt, so keep explicit reviewedAt === null */}
-                {activity && activity.reviewedAt === null && (
-                    <div className="activity-header-status">
-                        <StatusAwaitingReviewIcon
-                            reviewer={activity.reviewer}
-                        />
+                        <div className="activity-header-provider">
+                            {activity.provider}
+                        </div>
+                        {showCustomerInfo === true && (
+                            <div className="activity-header-guest">
+                                {activity.name}
+                            </div>
+                        )}
                     </div>
-                )}
 
-                {/* Display ongoing status of the activity */}
-                {status && (<div className="activity-header-status">
-                    <StatusCircle
-                        record={activity}
-                        status={status}
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            displayStatusLogs();
-                        }}
-                    />
-                </div>)}
+                    <div className="activity-header-right-lower">
+                        {/* Older activities don't have reviewedAt, so keep explicit reviewedAt === null */}
+                        {activity && activity.reviewedAt === null && (
+                            <div className="activity-header-status">
+                                <StatusAwaitingReviewIcon
+                                    reviewer={activity.reviewer}
+                                />
+                            </div>
+                        )}
 
-                {/* Display alert when something needs to be fixed urgently  */}
-                {alert && (<div className="activity-header-status">
-                    <AlertCircle
-                        status={alert.category}
-                    />
-                </div>)}
+                        {/* Display ongoing status of the activity */}
+                        {status && (<div className="activity-header-status">
+                            <StatusCircle
+                                record={activity}
+                                status={status}
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    displayStatusLogs();
+                                }}
+                            />
+                        </div>)}
+
+                        {/* Display alert when something needs to be fixed urgently  */}
+                        {alert && !utils.isEmpty(alert.category) && (
+                            <div className="activity-header-status">
+                                <AlertCircle
+                                    status={alert.category}
+                                />
+                            </div>
+                        )}
+                    </div>
+                </div>
 
                 {/* Grey out the activity header to show it's completed */}
                 {activity && ActivityStatus.Completed.lesserThanOrEqual(status) && (

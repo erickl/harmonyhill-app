@@ -6,13 +6,13 @@ export default function GenericStatusIcon({specific, symbol = "!" }) {
     };
 
     const common = {
-        width           : "1.5rem",
-        height          : "1.5rem",
+        width           : "1.2rem",
+        height          : "1.2rem",
         borderRadius    : "50%",
         display         : "flex",
         alignItems      : "center",
         justifyContent  : "center",
-        fontSize        : "1rem",
+        fontSize        : "0.8rem",
         fontWeight      : "bold",
     };   
 
