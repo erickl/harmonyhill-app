@@ -42,7 +42,7 @@ export default function IssueFlagButton({record, onSubmitInput}) {
                         handleClick();
                     }}
                 />
-                <p>{flagText}</p>
+                <span>{flagText}</span>
             </div>
         </div>
     )

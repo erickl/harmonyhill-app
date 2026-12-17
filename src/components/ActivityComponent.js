@@ -126,9 +126,9 @@ export default function ActivityComponent({ inputCustomer, activity, onActivityC
     }
 
     const handlePeerReview = () => {
-        if(user.name === activity.createdBy) {
-            return onInfo(`Activity creator can't review`, " ");
-        }
+        // if(user.name === activity.createdBy) {
+        //     return onInfo(`Activity creator can't review`, " ");
+        // }
 
         onConfirm("Have you double checked the guest order?", async () => {
             const updatedActivityResult = await activityService.peerReview(customer, activity, onError);
@@ -656,7 +656,7 @@ export default function ActivityComponent({ inputCustomer, activity, onActivityC
                                         onClick={handlePeerReview}
                                     />
                                 </motion.div>
-                                <p>Review</p>
+                                <span>Review</span>
                             </div>
                         )}
 
@@ -670,7 +670,7 @@ export default function ActivityComponent({ inputCustomer, activity, onActivityC
                                         handleSetActivityStatusManually(ActivityStatus.Started);
                                     }}
                                 />
-                                <span>Start it</span>
+                                <span>Start</span>
                             </div>
                         )}
 
@@ -685,7 +685,7 @@ export default function ActivityComponent({ inputCustomer, activity, onActivityC
                                         handleSetActivityStatusManually(ActivityStatus.Completed);
                                     }}
                                 />
-                                <span>Complete it</span>
+                                <span>Complete</span>
                             </div>
                         )}
 
@@ -699,7 +699,7 @@ export default function ActivityComponent({ inputCustomer, activity, onActivityC
                                         handleSetActivityStatusManually(ActivityStatus.Started);
                                     }}
                                 />
-                                <p>Reopen it</p>
+                                <p>Reopen</p>
                             </div>
                         )}
 
@@ -739,17 +739,15 @@ export default function ActivityComponent({ inputCustomer, activity, onActivityC
                             </div>
                         )}
 
-                        <div className="activity-component-footer-icon">
-                            <PhotoUploadButton
-                                instructions={activityInfo?.photoInstructions}
-                                photos={photos}
-                                onUpload={onUploadPhoto}
-                                enableUpload={activityService.canAddPhotos(activity, status)}
-                                path={activityService.getActivityPhotoFilePath(activity)}
-                                isRequired={stillRequirePhotos}
-                            />
-                        </div>
-
+                        <PhotoUploadButton
+                            instructions={activityInfo?.photoInstructions}
+                            photos={photos}
+                            onUpload={onUploadPhoto}
+                            enableUpload={activityService.canAddPhotos(activity, status)}
+                            path={activityService.getActivityPhotoFilePath(activity)}
+                            isRequired={stillRequirePhotos}
+                        />
+                      
                         {activity && ActivityStatus.Started.lesserThanOrEqual(activity.status) && activity.subCategory === "housekeeping" && (
                             <div className="activity-component-footer-icon">
                                 <motion.div
@@ -763,7 +761,7 @@ export default function ActivityComponent({ inputCustomer, activity, onActivityC
                                         }}
                                     />
                                 </motion.div>
-                                <p>Minibar Refill</p>
+                                <span>Minibar Refill</span>
                             </div>
                         )}
 

@@ -26,7 +26,7 @@ export default function TaskAcceptButton({ taskDate, status, assignedTo, isAccep
     }, [isAccepted])
 
     return (
-        <div>
+        <>
             {thisUserIsAssigned && !isAccepted_ && (<>
                 {(utils.isTomorrow(taskDate) || utils.isToday(taskDate)) ? (
 
@@ -68,10 +68,10 @@ export default function TaskAcceptButton({ taskDate, status, assignedTo, isAccep
                                 handleClick_(false);
                             }}
                         />
-                        <p>Decline task?</p>
+                        <span>Decline task?</span>
                     </div>
                 )
             }
-        </div>
+        </>
     )
 }

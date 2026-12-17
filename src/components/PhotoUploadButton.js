@@ -57,43 +57,49 @@ export default function PhotoUploadButton({ path, photos, instructions, onUpload
     const animation = animateButton ? { scale: [1, 1.1, 1], opacity: [1, 0.5, 1] } : {};
     const transition = animateButton ? { duration: 1.5, ease: "easeInOut", repeat: Infinity } : {};
 
-    return (
-        <div className="main-style">
-            {!photoUploading && enableUpload && (
-                <div className="footer-icon">
-                    <motion.div
-                        animate={animation}
-                        transition={transition}
-                    >
-                        <Camera
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                onOpenCamera(instructions, true, false, () => onConfirmPhoto);
-                            }}
-                        />
-                    </motion.div>
-                    <span>Take photo</span>
-                </div>
-            )}
+    const show = photoUploading || enableUpload || photos_.length > 0;
 
-            {!photoUploading && photos_.length > 0 && (
-                <div className="footer-icon">
-                    <Image
-                        onClick={async (e) => {
-                            e.stopPropagation();
-                            onDisplayImages(photos_);
-                        }}
-                    />
-                    <span>See photos</span>
-                </div>
-            )}
+    return (<>
+        {show && (
+            <div className="activity-component-footer-icon">
+                <div className="main-style">
+                    {!photoUploading && enableUpload && (
+                        <div className="footer-icon">
+                            <motion.div
+                                animate={animation}
+                                transition={transition}
+                            >
+                                <Camera
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        onOpenCamera(instructions, true, false, () => onConfirmPhoto);
+                                    }}
+                                />
+                            </motion.div>
+                            <span>Take photo</span>
+                        </div>
+                    )}
 
-            {photoUploading && (
-                <div className="footer-icon">
-                    <Spinner size={15} />
-                    <span>Uploading...</span>
+                    {!photoUploading && photos_.length > 0 && (
+                        <div className="footer-icon">
+                            <Image
+                                onClick={async (e) => {
+                                    e.stopPropagation();
+                                    onDisplayImages(photos_);
+                                }}
+                            />
+                            <span>See photos</span>
+                        </div>
+                    )}
+
+                    {photoUploading && (
+                        <div className="footer-icon">
+                            <Spinner size={15} />
+                            <span>Uploading...</span>
+                        </div>
+                    )}
                 </div>
-            )}
-        </div>
-    );
+            </div>
+        )}
+    </>);
 }
