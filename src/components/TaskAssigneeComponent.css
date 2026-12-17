@@ -5,4 +5,5 @@
     justify-content: center;    
     color: white; 
     padding: 0.5rem;
+    border-bottom-left-radius: 12px;
 }
