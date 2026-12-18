@@ -24,6 +24,8 @@ export default function SideMenu({ context }) {
         }
     }
 
+    const textColor = "black";
+
     return (<>
         {open && (
             <div
@@ -46,14 +48,14 @@ export default function SideMenu({ context }) {
                 top: 0,
                 left: 0,
                 transform: open ? 'translateX(0)' : 'translateX(-100%)',
-                backgroundColor: '#333',
+                backgroundColor: 'white',
                 color: 'white',
                 transition: 'transform 0.3s ease-in-out',
                 zIndex: 3000,
                 padding: '1rem',
             }}
         >
-            <XIcon onClick={close} style={{ color: 'white', marginBottom: '1rem' }} />
+            <XIcon onClick={close} style={{ color: textColor, marginBottom: '1rem' }} />
 
             <ul className='menu-list'>
                 {permissions.isAdmin && (
@@ -61,7 +63,7 @@ export default function SideMenu({ context }) {
                         context.onNavigate('admin');
                         close();
                     }}
-                        style={{ color: 'white' }}>Admin</p>
+                        style={{ color: textColor }}>Admin</p>
                     </li>
                 )}
 
@@ -70,7 +72,7 @@ export default function SideMenu({ context }) {
                         context.onNavigate('menu');
                         close();
                     }}
-                        style={{ color: 'white' }}>Menu</p>
+                        style={{ color: textColor }}>Food Menu</p>
                     </li>
                 )}
 
@@ -79,7 +81,7 @@ export default function SideMenu({ context }) {
                         context.onNavigate('inventory');
                         close();
                     }}
-                        style={{ color: 'white' }}>Inventory</p>
+                        style={{ color: textColor }}>Inventory</p>
                     </li>
                 )}
 
@@ -87,7 +89,7 @@ export default function SideMenu({ context }) {
                     context.onNavigate('todo-list');
                     close();
                 }}
-                    style={{ color: 'white' }}>Todo</p>
+                    style={{ color: textColor }}>Todo</p>
                 </li>
 
                 {permissions.isAdmin && (
@@ -95,22 +97,27 @@ export default function SideMenu({ context }) {
                         context.onNavigate('userLogs');
                         close();
                     }}
-                        style={{ color: 'white' }}>User Logs</p>
+                        style={{ color: textColor }}>User Logs</p>
                     </li>
                 )}
-
-                <li><p onClick={() => logout()} style={{ color: 'white' }}>Logout</p></li>
             </ul>
 
-            <div
-                className="side-menu-footer"
-                onClick={(e) => {
-                    e.stopPropagation();
-                    onDisplayMarkdown("Permissions", permissions);
-                }}
-            >
-                {user && (<p>User: {user.name}, {user.role}</p>)}
-                <p>v{packageJson.version}</p>
+            <div className="side-menu-footer">
+                <p onClick={() => logout()} style={{ color: textColor }}>Logout</p>
+
+                {user && (
+                    <p
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onDisplayMarkdown("Permissions", permissions);
+                        }}
+                    >
+                        User: {user.name}, {user.role}
+                    </p>
+                )}
+                <p>
+                    v{packageJson.version}
+                </p>
             </div>
         </div>
     </>);
