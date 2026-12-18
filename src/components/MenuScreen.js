@@ -4,6 +4,7 @@ import { useConfirmationModal } from '../context/ConfirmationContext.js';
 import { useToast } from '../context/ToastContext.js';
 import MealComponent from './MealComponent.js';
 import { useSuccessNotification } from '../context/SuccessContext.js';
+import CardHeader from './CardHeader.js';
 
 export default function MenuScreen({ context }) {
     const [items, setItems] = useState([]);
@@ -35,11 +36,10 @@ export default function MenuScreen({ context }) {
 
     return (
         <div className="fullscreen">
-            <div className="card-header">
-                <div>
-                    <h2 className="card-title">Menu</h2>
-                </div>
-            </div>
+            <CardHeader
+                title={"Food Menu"}
+            />
+            
             <div className="card-content">
                 {items.map((item) => {
                     return (

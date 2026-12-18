@@ -6,6 +6,8 @@ import { useToast } from "../context/ToastContext.js";
 import { useProgressCounter } from "../context/ProgressContext.js";
 import "./InventoryScreen.css";
 import InventoryComponent from './InventoryComponent.js';
+import CardHeader from './CardHeader.js';
+import { Car } from 'lucide-react';
 
 export default function InventoryScreen({ context }) {
     const [inventory, setInventory] = useState([]);
@@ -31,20 +33,21 @@ export default function InventoryScreen({ context }) {
         return <p>Loading...</p>;
     }
 
+    const cardHeaderRight = (<>
+        {permissions.canEditInventory && (
+            <button className="add-button" onClick={() => context.onNavigate('addInventory', { inventory: inventory })}>
+                +
+            </button>
+        )}
+    </>);
+
     return (
         <div className="fullscreen">
-            <div className="card-header">
-                <div>
-                    <h2 className="card-title">Inventory</h2>
-                </div>
-                <div className="card-header-right-top-row">
-                    {permissions.canEditInventory && (
-                        <button className="add-button" onClick={() => context.onNavigate('addInventory', { inventory: inventory })}>
-                            +
-                        </button>
-                    )}
-                </div>
-            </div>
+            <CardHeader
+                title={"Inventory"}
+                layoutRight={cardHeaderRight}
+            />
+            
             <div className="card-content">
                 {inventory.map((item) => {
                     return (

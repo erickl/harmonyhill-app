@@ -2,16 +2,21 @@ import React, { useState, useEffect } from 'react';
 import * as utils from "../utils.js";
 import * as ledgerService from "../services/ledgerService.js";
 import { useToast } from "../context/ToastContext.js";
+import { useSuccessNotification } from '../context/SuccessContext.js';
 import MultipleChoiceList from './MultipleChoiceList.js';
 import * as bookingService from "../services/bookingService.js";
 import PdfViewer from './PdfViewer.js';
+import CardHeader from './CardHeader.js';
+import Spinner from './Spinner.js';
 
 export default function AdminScreen({ context }) {
     const { onError } = useToast();
+    const {onSuccess} = useSuccessNotification();
 
     const [testCustomer, setTestCustomer] = useState(null);
     const [showInvoice, setShowInvoice] = useState(false);
     const [assigned, setAssigned] = useState([]);
+    const [loading, setLoading] = useState(false);
 
     useEffect(() => {
         const getTestCustomer = async () => {
@@ -21,17 +26,26 @@ export default function AdminScreen({ context }) {
         getTestCustomer();
     }, []);
 
-
+    const handleCloseMonth = async() => {
+        setLoading(true);
+        const result = await ledgerService.closeMonth(onError);
+        if(result !== false) {
+            onSuccess();
+        }
+        setLoading(false);
+    }
 
     return (
-        <div>
-            <button onClick={() => ledgerService.closeMonth(onError)}>
+        <div  className="fullscreen">
+            <CardHeader 
+                title={"Admin"}
+            />
+            <button onClick={handleCloseMonth}>
                 Close month
             </button>
-
-            <button onClick={() => context.onNavigate('add-activity')}>
-                New activity menu
-            </button>
+            {loading && (
+                <Spinner />
+            )}
         </div>
     );
 }

@@ -9,6 +9,7 @@ import Spinner from './Spinner.js';
 import SheetUploader from './SheetUploader.js';
 import ConfirmModal from "./ConfirmModal.js";
 import { FileUp, Trash2 } from 'lucide-react';
+import CardHeader from './CardHeader.js';
 
 export default function ChangeLogsComponent({ }) {
     const [loading, setLoading] = useState(true);
@@ -73,20 +74,25 @@ export default function ChangeLogsComponent({ }) {
         );
     }
 
+    const cardHeaderOptionsMenu = (<>
+        {permissions.isAdmin && (
+            <div style={{ display: "flex", }}>
+                <SheetUploader label={""} onExportRequest={getDataForExport} filterHeaders={{
+                    "after": "date",
+                    "before": "date",
+                    "action": "string"
+                }} />
+            </div>
+        )}
+    </>);
+
     return (
         <div className="fullscreen">
-            <div className="card-header">
-                <div>
-                    <h2 className="card-title">Change Logs</h2>
-                </div>
-                {permissions.isAdmin && (<div style={{ display: "flex", }}>
-                    <SheetUploader label={""} onExportRequest={getDataForExport} filterHeaders={{
-                        "after": "date",
-                        "before": "date",
-                        "action": "string"
-                    }} />
-                </div>)}
-            </div>
+            <CardHeader
+                title={"Change Logs"}
+                optionsMenu={cardHeaderOptionsMenu}
+            />
+           
             <div className="card-content">
                 {logs.map((log) => {
                     const collectionName = log.document.slice(0, log.document.lastIndexOf("/"));

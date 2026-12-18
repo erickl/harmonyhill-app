@@ -8,6 +8,7 @@ import { useConfirmationModal } from "../context/ConfirmationContext.js";
 import { useSuccessNotification } from "../context/SuccessContext.js";
 import { useFilters } from "../context/FilterContext.js";
 import TodoComponent from './TodoComponent.js';
+import CardHeader from './CardHeader.js';
 
 export default function TodoScreen({ context }) {
     const [todos, setTodos] = useState([]);
@@ -84,24 +85,19 @@ export default function TodoScreen({ context }) {
         return map;
     }, {});
 
+    const cardHeaderRight = (
+        <button className="add-button" onClick={() => context.onNavigate("add-todo")}>
+            +
+        </button>
+    );
+
     return (
         <div className="fullscreen">
-            <div className="card-header">
-                <div className='card-header-left'>
-                    <VeganHamburgerButton />
-                    <h2 className="card-title">Todo List</h2>
-                </div>
-
-                <div className="card-header-right">
-                    <div>
-                        <div className="card-header-right-top-row">
-                            <button className="add-button" onClick={() => context.onNavigate("add-todo")}>
-                                +
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            <CardHeader
+                title={"Todo List"}
+                layoutRight={cardHeaderRight}
+            />
+            
             <div className="card-content">
                 {Object.keys(todosByDate).map((date) => {
                     return (<>
