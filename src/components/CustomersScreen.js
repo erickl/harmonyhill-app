@@ -10,7 +10,7 @@ import { Filter, FilterX } from 'lucide-react';
 import { useFilters } from "../context/FilterContext.js";
 import BookingList from "./BookingList.js";
 import MyDatePicker from "../components/MyDatePicker.js";
-import NotificationButton from './NotificationButton.js';
+import CardHeader from './CardHeader.js';
 
 export default function CustomersScreen({ context }) {
     const [customInterval, setCustomInterval] = useState(null);
@@ -60,38 +60,32 @@ export default function CustomersScreen({ context }) {
         load();
     }, []);
 
+    const cardHeaderRight = (<>
+        {customInterval != null && (
+            <FilterX
+                onClick={() => setCustomInterval(null)}
+            />
+        )}
+        {permissions.isAdmin && context.enableFilters && (<>
+            <Filter
+                //onClick={() => setShowFilter(prev => !prev)}
+                onClick={() => onFilter(filterHeaders, onFilterValuesSubmit)}
+            />
+        </>)}
+        
+        {permissions.canAddBookings && (
+            <button className="add-button" onClick={() => context.onNavigate('add-customer')}>
+                +
+            </button>
+        )}
+    </>);
+
     return (
         <div className="fullscreen">
-            <div className="card-header">
-                <div className='card-header-left'>
-                    <VeganHamburgerButton />
-                    <h2 className="card-title">Customers</h2>
-                </div>
-                <div className="card-header-right">
-                    <div className="card-header-right-top-row">
-                        {customInterval != null && (
-                            <FilterX
-                                onClick={() => setCustomInterval(null)}
-                            />
-                        )}
-                        {permissions.isAdmin && context.enableFilters && (<>
-                            <Filter
-                                //onClick={() => setShowFilter(prev => !prev)}
-                                onClick={() => onFilter(filterHeaders, onFilterValuesSubmit)}
-                            />
-                        </>)}
-                        {permissions.isAdmin && (
-                            <NotificationButton />
-                        )}
-                        {permissions.canAddBookings && (
-                            <button className="add-button" onClick={() => context.onNavigate('add-customer')}>
-                                +
-                            </button>
-                        )}
-
-                    </div>
-                </div>
-            </div>
+            <CardHeader
+                title={"Customers"}
+                layoutRight={cardHeaderRight}
+            />
 
             <div className="card-content">
                 {customInterval !== null ? (

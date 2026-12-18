@@ -5,9 +5,9 @@ import SheetUploader from './SheetUploader.js';
 import * as activityService from "../services/activityService.js";
 import * as mealService from "../services/mealService.js";
 import { useUserPermissions } from "../context/UserPermissionsContext.js";
-import VeganHamburgerButton from './VeganHamburgerButton.js';
 import { useToast } from "../context/ToastContext.js";
 import Switch from 'react-switch';
+import CardHeader from './CardHeader.js';
 
 /**
  * @param {*} param0 
@@ -33,33 +33,43 @@ export default function ActivitiesScreen({ context }) {
         return rows;
     }
 
+    const optionsMenu = (<>
+        {permissions.isAdmin && (
+            <div style={{ display: "flex", flexDirection:"column" }}>
+                <SheetUploader 
+                    label={"Activities"} 
+                    onExportRequest={getDataForExport} 
+                    filterHeaders={filterHeaders} 
+                />
+                <SheetUploader 
+                    label={"Dishes"} 
+                    onExportRequest={getMealDataForExport} 
+                    filterHeaders={filterHeaders} 
+                />
+            </div>
+        )}
+    </>);
+
+    const cardHeaderLeftBottom = (
+        <label className='todo-switch'>
+            <Switch
+                width={35}
+                height={20}
+                handleDiameter={14}
+                onChange={() => setIncludeTodos(prev => !prev)}
+                checked={includeTodos}
+            />
+            <span>Show todos</span>
+        </label>
+    );
+
     return (
         <div className="fullscreen">
-            <div className="card-header">
-                <div className='card-header-left'>
-                    <VeganHamburgerButton />
-                    <div className='card-header-title'>
-                        <h2 className="activities-card-title">Activities</h2>
-                        <label className='todo-switch'>
-                            <Switch
-                                width={35}
-                                height={20}
-                                handleDiameter={14}
-                                onChange={() => setIncludeTodos(prev => !prev)}
-                                checked={includeTodos}
-                            />
-                            <span>Show todos</span>
-                        </label>
-                    </div>
-                </div>
-
-                <div className="card-header-right">
-                    {permissions.isAdmin && (<div style={{ display: "flex", }}>
-                        <SheetUploader label={"Activities"} onExportRequest={getDataForExport} filterHeaders={filterHeaders} />
-                        <SheetUploader label={"Dishes"} onExportRequest={getMealDataForExport} filterHeaders={filterHeaders} />
-                    </div>)}
-                </div>
-            </div>
+            <CardHeader
+                title={"Activities"}
+                layoutLeftBottom={cardHeaderLeftBottom}
+                optionsMenu={optionsMenu}
+            />
 
             <ActivitiesAllLists
                 context={context}
