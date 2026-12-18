@@ -15,6 +15,7 @@ import SheetUploader from "./SheetUploader.js";
 import VeganHamburgerButton from './VeganHamburgerButton.js';
 import IncomeList from './IncomeList.js';
 import { useFilters } from "../context/FilterContext.js";
+import CardHeader from './CardHeader.js';
 
 export default function IncomeScreen({ customer, context }) {
     const [pettyCash, setPettyCash] = useState(null);
@@ -102,51 +103,51 @@ export default function IncomeScreen({ customer, context }) {
         getCashFlow();
     };
 
+    const cardHeaderLeftBottom = (<>
+        {pettyCash && (
+            <span className="amounts-data">
+                Petty Cash: {utils.formatDisplayPrice(pettyCash, true)}
+            </span>
+        )}
+        {incomeSum && (
+            <span className="amounts-data">
+                Total (excl top ups): {utils.formatDisplayPrice(incomeSum, true)}
+            </span>
+        )}
+    </>);
+
+    const cardHeaderRight = (<>
+        {permissions.isAdmin && context.enableFilters && (<>
+            <Filter
+                onClick={() => onFilter(filterHeaders, onFilterValuesSubmit)}
+            />
+            {customInterval && (
+                <FilterX onClick={() => setCustomInterval(null)} />
+            )}
+        </>)}
+
+        {permissions.canAddIncomes && (
+            <button className="add-button" onClick={() => context.onNavigate("add-income", { customer: customer })}>
+                +
+            </button>
+        )}
+    </>);
+
+    const cardHeaderOptionsMenu = (<>
+        {permissions.isAdmin && (<>
+            <SheetUploader label={""} onExportRequest={getDataForExport} filterHeaders={filterHeaders} />
+        </>)}
+    </>);
+
     return (
         <div className="fullscreen">
-            <div className="card-header">
-                <div className='card-header-left'>
-                    <VeganHamburgerButton />
-                    <div className="card-header-left-title">
-                        <h2 className="title">Incomes</h2>
-                        {pettyCash && (
-                            <span className="amounts-data">
-                                Petty Cash: {utils.formatDisplayPrice(pettyCash, true)}
-                            </span>
-                        )}
-                        {incomeSum && (
-                            <span className="amounts-data">
-                                Total (excl top ups): {utils.formatDisplayPrice(incomeSum, true)}
-                            </span>
-                        )}
-                    </div>
-                </div>
+            <CardHeader 
+                title={"Incomes"}
+                layoutLeftBottom={cardHeaderLeftBottom}
+                layoutRight={cardHeaderRight}
+                optionsMenu={cardHeaderOptionsMenu}
+            />
 
-                <div className="card-header-right">
-                    <div>
-                        <div className="card-header-right-top-row">
-                            {permissions.isAdmin && (<>
-                                <SheetUploader label={""} onExportRequest={getDataForExport} filterHeaders={filterHeaders} />
-                            </>)}
-
-                            {permissions.isAdmin && context.enableFilters && (<>
-                                <Filter
-                                    onClick={() => onFilter(filterHeaders, onFilterValuesSubmit)}
-                                />
-                                {customInterval && (
-                                    <FilterX onClick={() => setCustomInterval(null)} />
-                                )}
-                            </>)}
-
-                            {permissions.canAddIncomes && (
-                                <button className="add-button" onClick={() => context.onNavigate("add-income", { customer: customer })}>
-                                    +
-                                </button>
-                            )}
-                        </div>
-                    </div>
-                </div>
-            </div>
             <div className="card-content">
                 {/* Filtering is used */}
                 {customInterval !== null ? (

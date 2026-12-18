@@ -14,6 +14,7 @@ import { useProgressCounter } from "../context/ProgressContext.js";
 import ExpenseList from './ExpenseList.js';
 import { Filter, FilterX } from 'lucide-react';
 import { useFilters } from "../context/FilterContext.js";
+import CardHeader from './CardHeader.js';
 
 export default function ExpensesScreen({ context }) {
     const [pettyCash, setPettyCash] = useState(null);
@@ -113,54 +114,52 @@ export default function ExpensesScreen({ context }) {
         loadTotals();
     };
 
+    const cardHeaderLeftBottom = (<>
+        {pettyCash && (
+            <span className="amounts-data">
+                Petty Cash: {utils.formatDisplayPrice(pettyCash, true)}
+            </span>
+        )}
+        {expenseSum && (
+            <span className="amounts-data">
+                Total: {utils.formatDisplayPrice(expenseSum, true)}
+            </span>
+        )}
+    </>);
+
+    const cardHeaderOptionsMenu = (<>
+        {permissions.isAdmin && (<>
+            <SheetUploader label={""} onExportRequest={getDataForExport} filterHeaders={filterHeaders} />
+            <ImageDown style={downloadIconStyle} onClick={() => handleReceiptsDownloadFilter()} />
+        </>)}
+    </>);
+
+    const cardHeaderRight = (<>
+        {permissions.isAdmin && context.enableFilters && (<>
+            <Filter
+                onClick={() => onFilter(filterHeaders, onFilterValuesSubmit)}
+            />
+            {customInterval && (
+                <FilterX onClick={() => setCustomInterval(null)} />
+            )}
+        </>)}
+
+        {permissions.canAddIncomes && (
+            <button className="add-button" onClick={() => context.onNavigate("add-expense")}>
+                +
+            </button>
+        )}
+    </>);
+
     return (
         <div className="fullscreen">
-            <div className="card-header">
-                <div className='card-header-left'>
-                    <VeganHamburgerButton />
-                    <div className="card-header-left-title">
-                        <h2 className="title">Expenses</h2>
-                        {pettyCash && (
-                            <span className="amounts-data">
-                                Petty Cash: {utils.formatDisplayPrice(pettyCash, true)}
-                            </span>
-                        )}
-                        {expenseSum && (
-                            <span className="amounts-data">
-                                Total: {utils.formatDisplayPrice(expenseSum, true)}
-                            </span>
-                        )}
-                    </div>
-                </div>
-
-                <div className="card-header-right">
-                    <div>
-                        <div className="card-header-right-top-row">
-
-                            {permissions.isAdmin && (<>
-                                <SheetUploader label={""} onExportRequest={getDataForExport} filterHeaders={filterHeaders} />
-                                <ImageDown style={downloadIconStyle} onClick={() => handleReceiptsDownloadFilter()} />
-                            </>)}
-
-                            {permissions.isAdmin && context.enableFilters && (<>
-                                <Filter
-                                    onClick={() => onFilter(filterHeaders, onFilterValuesSubmit)}
-                                />
-                                {customInterval && (
-                                    <FilterX onClick={() => setCustomInterval(null)} />
-                                )}
-                            </>)}
-
-                            {permissions.canAddIncomes && (
-                                <button className="add-button" onClick={() => context.onNavigate("add-expense")}>
-                                    +
-                                </button>
-                            )}
-                        </div>
-
-                    </div>
-                </div>
-            </div>
+            <CardHeader
+                title={"Expenses"}
+                layoutLeftBottom={cardHeaderLeftBottom}
+                optionsMenu={cardHeaderOptionsMenu}
+                layoutRight={cardHeaderRight}
+            />
+            
             <div className="card-content">
                 {context.enableRecordIssues && (<>
                     {pendingApprovalFilter && (
