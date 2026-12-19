@@ -129,15 +129,6 @@ export default function ActivityForm({ context, selectedActivity, formData, hand
                 onChange={handleFormDataChange}
             />
 
-            <MultipleChoiceList
-                label={"Assign to team member"}
-                name={"assignedTo"}
-                current={formData.assignedTo}
-                options={Object.keys(teamMembers)}
-                onSelect={onTeamMemberSelect}
-                maxSelect={1}
-            />
-
             <FormControlLabel
                 sx={{ display: 'flex', width: '100%', mt: 2 }}
                 control={
@@ -218,6 +209,15 @@ export default function ActivityForm({ context, selectedActivity, formData, hand
                 label={"Comments"}
                 value={formData.comments}
                 onChange={handleFormDataChange}
+            />
+
+            <MultipleChoiceList
+                label={"Assign to team member"}
+                name={"assignedTo"}
+                current={formData.assignedTo}
+                options={Object.keys(teamMembers)}
+                onSelect={onTeamMemberSelect}
+                maxSelect={1}
             />
 
             {context.enableGuestOrderPeerReviews && formData.reviewedAt === null && (

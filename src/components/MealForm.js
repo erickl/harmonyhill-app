@@ -252,28 +252,13 @@ export default function MealForm({ context, selectedActivity, formData, handleFo
                 </button>
             </>)}
 
-            <div className="">
-                <label htmlFor="mealComments">Comments:</label>
-                <textarea
-                    id="mealComments"
-                    name="comments"
-                    value={formData.comments}
-                    onChange={(e) => handleFormDataChange({[e.target.name]: e.target.value})}
-                    rows="2"
-                    className="input"
-                ></textarea>
-            </div>
-
-            <div className="purchase-form-group">
-                <MultipleChoiceList
-                    current={formData.assignedTo}
-                    label={"Assign to team member"}
-                    name={"assignedTo"}
-                    options={Object.keys(teamMembers)}
-                    onSelect={onTeamMemberSelect}
-                    maxSelect={1}
-                />
-            </div>
+            <TextInput 
+                type="text"
+                name="comments"
+                label="Comments"
+                value={formData.comments}
+                onChange={handleFormDataChange}
+            />
 
             <div className="purchase-form-group">
                 <FormControlLabel
@@ -296,6 +281,17 @@ export default function MealForm({ context, selectedActivity, formData, handleFo
                     date={formData.startingAt}
                     time={formData.startingTime}
                     onChange={handleFormDataChange}
+                />
+            </div>
+
+            <div className="purchase-form-group">
+                <MultipleChoiceList
+                    current={formData.assignedTo}
+                    label={"Assign to team member"}
+                    name={"assignedTo"}
+                    options={Object.keys(teamMembers)}
+                    onSelect={onTeamMemberSelect}
+                    maxSelect={1}
                 />
             </div>
 
