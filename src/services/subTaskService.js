@@ -15,7 +15,7 @@ export function subscribeAll(setDocs, options, onError) {
 }
 
 export function subscribe(parent, setDocs, options, onError) {
-    return subTaskDao.subscribe(parent, setDocs, options, onError);
+    return subTaskDao.subscribe(parent, setDocs, options,onError);
 }
 
 export async function add(parent, data, onError, writes = []) {
