@@ -100,7 +100,7 @@ export function dishReceiptLine(dishData) {
         dishComments = ` (${dishComments})`;
     }
     if(dishData.isFree !== true) {
-        dishComments += `, ${utils.formatDisplayPrice(dishData.customerPrice)}`;
+        dishComments += `, ${utils.formatDisplayPrice(dishData.quantity * dishData.customerPrice)}`;
     }
     
     return dishItem + dishComments;
