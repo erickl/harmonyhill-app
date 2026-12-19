@@ -116,22 +116,24 @@ export default function IncomeScreen({ customer, context }) {
         )}
     </>);
 
-    const cardHeaderRight = (<>
-        {permissions.isAdmin && context.enableFilters && (<>
-            <Filter
-                onClick={() => onFilter(filterHeaders, onFilterValuesSubmit)}
-            />
-            {customInterval && (
-                <FilterX onClick={() => setCustomInterval(null)} />
-            )}
-        </>)}
+    const cardHeaderRight = (
+        <div style={{display:"flex", flexDirection:"column"}}>
+            {permissions.isAdmin && context.enableFilters && (<>
+                <Filter
+                    onClick={() => onFilter(filterHeaders, onFilterValuesSubmit)}
+                />
+                {customInterval && (
+                    <FilterX onClick={() => setCustomInterval(null)} />
+                )}
+            </>)}
 
-        {permissions.canAddIncomes && (
-            <button className="add-button" onClick={() => context.onNavigate("add-income", { customer: customer })}>
-                +
-            </button>
-        )}
-    </>);
+            {permissions.canAddIncomes && (
+                <button className="add-button" onClick={() => context.onNavigate("add-income", { customer: customer })}>
+                    +
+                </button>
+            )}
+        </div>
+    );
 
     const cardHeaderOptionsMenu = (<>
         {permissions.isAdmin && (<>

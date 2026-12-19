@@ -114,18 +114,20 @@ export default function ExpensesScreen({ context }) {
         loadTotals();
     };
 
-    const cardHeaderLeftBottom = (<>
-        {pettyCash && (
-            <span className="amounts-data">
-                Petty Cash: {utils.formatDisplayPrice(pettyCash, true)}
-            </span>
-        )}
-        {expenseSum && (
-            <span className="amounts-data">
-                Total: {utils.formatDisplayPrice(expenseSum, true)}
-            </span>
-        )}
-    </>);
+    const cardHeaderLeftBottom = (
+        <div style={{display:"flex", flexDirection:"column"}}>
+            {pettyCash && (
+                <span className="amounts-data">
+                    Petty Cash: {utils.formatDisplayPrice(pettyCash, true)}
+                </span>
+            )}
+            {expenseSum && (
+                <span className="amounts-data">
+                    Total: {utils.formatDisplayPrice(expenseSum, true)}
+                </span>
+            )}
+        </div>
+    );
 
     const cardHeaderOptionsMenu = (<>
         {permissions.isAdmin && (<>
