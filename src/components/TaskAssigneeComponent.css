@@ -1,6 +1,8 @@
-.main-component {
-    flex: 1;                    
-    display: flex;              
+.task-assignee-box {
+    /* flex: 1 1 0px; */
+    min-height: 0;                   
+    display: flex; 
+    flex-direction: row;          
     align-items: center;        
     justify-content: center;    
     color: white; 

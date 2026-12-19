@@ -57,7 +57,7 @@ export default function TaskAssigneeComponent({initialAssigneeName, initialAssig
     }, [initialAssigneeAccept, initialHasChanged, initialAssigneeName]);
     
     return (
-        <div className="main-component" style={assigneeStyle}>
+        <div className="task-assignee-box" style={assigneeStyle}>
             {assignedUserShortName}
         </div>
     );
