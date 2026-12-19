@@ -44,10 +44,10 @@ export async function update(record, data, onError, writes = []) {
     return result;
 }
 
-export async function remove(record, onError, writes) {
+export async function remove(record, onError, writes = []) {
     const commit = decideCommit(writes);
 
-    const result = subTaskDao.remove(record, onError, writes);
+    const result = await subTaskDao.remove(record, onError, writes);
     if(result === false) return false;
 
     if (commit) {
