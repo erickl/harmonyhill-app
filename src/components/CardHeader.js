@@ -16,7 +16,7 @@ export default function CardHeader({title, layoutLeftBottom, layoutRight, option
             <div className='card-header-left'>
                 <VeganHamburgerButton />
                 <div className='card-header-title'>
-                    <h2 className="activities-card-title">
+                    <h2 className="card-title">
                         {title}
                     </h2>
                     {layoutLeftBottom && (

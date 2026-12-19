@@ -54,8 +54,8 @@ export default function ActivitiesScreen({ context }) {
         <label className='todo-switch'>
             <Switch
                 width={35}
-                height={20}
-                handleDiameter={14}
+                height={15}
+                handleDiameter={6}
                 onChange={() => setIncludeTodos(prev => !prev)}
                 checked={includeTodos}
             />

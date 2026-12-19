@@ -1,17 +1,8 @@
-.card-header-title {
-    display: flex;
-    flex-direction: column;
-}
-
-.activities-card-title {
-    font-size: 1.5rem;
-    margin-bottom: 0.8rem;
-}
-
 .todo-switch {
     padding-top: 0;
-    display: flex; 
+    display: flex;
     align-items: center;
     gap: 0.5rem;
+    font-size: 0.7rem;
     white-space: nowrap;
 }
