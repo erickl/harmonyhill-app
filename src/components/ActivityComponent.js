@@ -406,7 +406,9 @@ export default function ActivityComponent({ inputCustomer, activity, onActivityC
                             <ForkKnife />
                         ) : activity.category === "transport" ? (
                            <Car size={35} />
-                        ) : ( <SquareActivity /> )}
+                        ) : ( 
+                            <SquareActivity /> 
+                        )}
                     </div>
                     <div className="activity-header-time">
                         <span className="preserve-whitespaces">
@@ -417,17 +419,25 @@ export default function ActivityComponent({ inputCustomer, activity, onActivityC
 
                 <div className="activity-header-right">
                     <div className="activity-header-right-upper">
-                        <div className="activity-header-name">
-                            {activity.displayName}
-                        </div>
-                        <div className="activity-header-provider">
-                            {activity.provider}
-                        </div>
-                        {showCustomerInfo === true && (
-                            <div className="activity-header-guest">
-                                {activity.name}
+                        <div className="activity-header-right-upper-1">
+                            <div className="activity-header-name">
+                                {activity.displayName}
                             </div>
-                        )}
+                            <div className="activity-header-right-upper-date">
+                                {utils.to_ddMMM(activity.startingAt)}
+                            </div>
+                        </div>
+                        <div className="activity-header-right-upper-2">
+                            <div className="activity-header-provider">
+                                {activity.provider ? `By: ${activity.provider}` : ""}
+                            </div>
+                           
+                            {showCustomerInfo === true && (
+                                <div className="activity-header-guest">
+                                    For: {activity.name}
+                                </div>
+                            )}
+                        </div>
                     </div>
 
                     <div className="activity-header-right-lower">

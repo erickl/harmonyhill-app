@@ -114,6 +114,26 @@
     flex-direction: column; /* stack name + provider + guest */  
 }
 
+.activity-header-right-upper-1 {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding-right: 0.4rem;
+}
+
+.activity-header-right-upper-date {
+    font-size: 0.8rem;
+}
+
+.activity-header-right-upper-2 {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding-right: 0.4rem;
+}
+
 .activity-header-right-lower {
     display: flex;
     gap:0rem;
@@ -123,7 +143,6 @@
 }
 
 .activity-header-status {
-    
     display: flex;
     flex-direction: column; 
     align-items: center;
@@ -193,8 +212,10 @@
 }
 
 .activity-header-guest {
-    display: flex;              
-    align-items: center;  
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;       
+    align-items: center; 
     padding-left: 0.3rem;      
     justify-content: left; 
 }
