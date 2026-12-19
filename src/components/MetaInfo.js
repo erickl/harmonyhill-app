@@ -30,7 +30,7 @@ export default function MetaInfo({ document }) {
     }
 
     return (
-        <div>
+        <div className="meta-info-container">
             <span className="meta-text" onClick={(e) => {
                 e.stopPropagation();
                 handleMetaInfoClick();
