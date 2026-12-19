@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useLayoutEffect, useRef } from 'react';
 import * as utils from "../utils.js";
 import "./ActivitiesAllLists.css";
 import ActivitiesList from './ActivitiesList.js';
@@ -12,10 +12,17 @@ export default function ActivitiesAllLists({ context, customer, includeTodos }) 
     const [expandNextWeek, setExpandNextWeek] = useState(true);
     const [expandFuture, setExpandFuture] = useState(false);
 
+    const scrollToRef = useRef(null);
+
     const { permissions } = useUserPermissions();
 
     let from = null;
     let to = null;
+
+    // useLayoutEffect(() => {
+    //     scrollToRef.current?.scrollIntoView({behavior:"auto", block:"center"});
+    // }, []);
+
 
     // If customer != null, no need for a date range => Need to see all customer's activities
     if (!customer) {
@@ -33,7 +40,30 @@ export default function ActivitiesAllLists({ context, customer, includeTodos }) 
 
     return (
         <div className="card-content">
+            <h3
+                style={{ marginBottom: "0px" }}
+                className={'activity-list-group-header clickable-header'}
+                onClick={() => setExpandPrevious(prev => !prev)}
+            >
+                Previous
 
+                <span className="expand-icon">
+                    {expandPrevious ? ' ▼' : ' ▶'}
+                </span>
+            </h3>
+
+            {/* Past activities */}
+            {expandPrevious && (
+                <ActivitiesList
+                    context={context}
+                    from={from}
+                    to={utils.today(-1).endOf('day')}
+                    customer={customer}
+                    includeTodos={includeTodos}
+                />
+            )}
+
+            {/* <div ref={scrollToRef}></div> */}
             <ActivitiesByDate 
                 context={context} 
                 customer={customer}
@@ -45,7 +75,8 @@ export default function ActivitiesAllLists({ context, customer, includeTodos }) 
 
             {/* Activities to be reviewed */}
             {context.enableGuestOrderPeerReviews && (
-                <ActivitiesByDate 
+                <ActivitiesByDate
+                    
                     context={context} 
                     customer={customer} 
                     subscribe={true}
@@ -141,29 +172,6 @@ export default function ActivitiesAllLists({ context, customer, includeTodos }) 
                     context={context}
                     customer={customer}
                     date1={customer.checkOutAt.plus({days:1}).startOf('day')}
-                />
-            )}
-
-            <h3
-                style={{ marginBottom: "0px" }}
-                className={'activity-list-group-header clickable-header'}
-                onClick={() => setExpandPrevious(prev => !prev)}
-            >
-                Previous
-
-                <span className="expand-icon">
-                    {expandPrevious ? ' ▼' : ' ▶'}
-                </span>
-            </h3>
-
-            {/* Past activities */}
-            {expandPrevious && (
-                <ActivitiesList
-                    context={context}
-                    from={from}
-                    to={utils.today(-1).endOf('day')}
-                    customer={customer}
-                    includeTodos={includeTodos}
                 />
             )}
         </div>
