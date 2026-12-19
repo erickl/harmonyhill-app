@@ -11,9 +11,9 @@
   display: flex;
   align-items: center; /* vertically align */
   justify-content: space-between; /* space between text and button */
-  gap: 8px; /* optional spacing */
+  /* gap: 8px; */
   margin-bottom: 8px; /* optional spacing between rows */
-  flex-wrap: wrap;
+  
 }
 
 .meal-dish-row-counter {
@@ -27,4 +27,5 @@
   display: flex;
   align-items: center; 
   gap: 1rem;
+  flex-wrap: wrap;
 }

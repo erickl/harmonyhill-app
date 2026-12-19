@@ -30,5 +30,6 @@
     left: 6px;
     font-size: 12px;
     background: rgb(247, 243, 243);
+    /* border: black solid 0.1rem; */
     padding: 0 4px;
 }

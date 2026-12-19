@@ -126,9 +126,9 @@ export default function ActivityComponent({ inputCustomer, activity, onActivityC
     }
 
     const handlePeerReview = () => {
-        // if(user.name === activity.createdBy) {
-        //     return onInfo(`Activity creator can't review`, " ");
-        // }
+        if(user.name === activity.createdBy) {
+            return onInfo(`Activity creator can't review`, " ");
+        }
 
         onConfirm("Have you double checked the guest order?", async () => {
             const updatedActivityResult = await activityService.peerReview(customer, activity, onError);

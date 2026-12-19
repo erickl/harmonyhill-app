@@ -97,14 +97,6 @@ export default function MealFormDish({ dish, formData, handleFormDataChange, cus
                             value={dish.name}
                             onChange={handleEditOrder}
                         />
-                        <TextInput
-                            type="price"
-                            name="customerPrice"
-                            label={"Price (per dish)"}
-                            value={utils.formatDisplayPrice(dish.customerPrice)}
-                            onChange={handleEditOrder}
-                        />
-
                     </div>
                 ) : (
                     <span>{`${dish.name}${dishPrice}`}</span>
@@ -132,6 +124,16 @@ export default function MealFormDish({ dish, formData, handleFormDataChange, cus
 
             {quantity > 0 && (
                 <div className="meal-dish-comment">
+                {custom === true && (
+                    <TextInput
+                        type="price"
+                        name="customerPrice"
+                        label={"Price (per dish)"}
+                        value={utils.formatDisplayPrice(dish.customerPrice)}
+                        onChange={handleEditOrder}
+                    />
+                )}
+                
                     <TextInput
                         type="text"
                         name="comments"
