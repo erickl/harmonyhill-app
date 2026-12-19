@@ -52,7 +52,7 @@ export default function StatusCircle({ record, onClick }) {
     } else if (ActivityStatus.GoodToGo.equals(status)) {
         icon = <GenericStatusIcon
             specific={{
-                border: `3px solid green`,
+                border: `2.5px solid green`,
                 color: "green",
             }}
             symbol={"✓"}

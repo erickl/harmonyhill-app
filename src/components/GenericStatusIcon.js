@@ -6,8 +6,8 @@ export default function GenericStatusIcon({specific, symbol = "!" }) {
     };
 
     const common = {
-        width           : "1.2rem",
-        height          : "1.2rem",
+        width           : "1.1rem",
+        height          : "1.1rem",
         borderRadius    : "50%",
         display         : "flex",
         alignItems      : "center",
