@@ -10,6 +10,11 @@ export default function SubTaskList({context, parent}) {
 
     const {onError} = useToast();
 
+    const handleDelete = async(record) => {
+        const result = subTaskService.remove(record, onError);
+        return result !== false;
+    }
+
     useEffect(() => {
         const filter = {};
         const unsubscribe = subTaskService.subscribe(parent, newRecords => {
@@ -29,6 +34,7 @@ export default function SubTaskList({context, parent}) {
                         context={context}
                         record={subTask}
                         parent={parent}
+                        handleDelete={handleDelete}
                     />
                 );
             })}

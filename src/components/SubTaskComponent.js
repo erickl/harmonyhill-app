@@ -5,12 +5,12 @@ import { Checkbox, FormControlLabel } from '@mui/material';
 import * as utils from "../utils.js";
 import { useUserPermissions } from '../context/UserPermissionsContext.js';
 import { useToast } from '../context/ToastContext.js';
-import { Pen, Pencil } from 'lucide-react';
+import { Pencil, Trash2 } from 'lucide-react';
 import AddSubTaskForm from './AddSubTaskForm.js';
 import { useGenericModal } from '../context/GenericContext.js';
 import CheckBox from './CheckBox.js';
 
-export default function SubTaskComponent({context, record, parent}) {
+export default function SubTaskComponent({context, record, parent, handleDelete}) {
     const completedInitally = !utils.isEmpty(record.completedAt);
 
     const [completed, setCompleted] = useState(completedInitally);
@@ -25,6 +25,7 @@ export default function SubTaskComponent({context, record, parent}) {
             completedAt: !state ? utils.now() : null,
             completedBy: !state ? user.name : null
         };
+        await utils.wait(2000);
         return await subTaskService.update(record, updateData, onError);
     }
 
@@ -64,9 +65,15 @@ export default function SubTaskComponent({context, record, parent}) {
             
             {expanded && (
                 <div className='box-body'>
-                    {record.description && (
-                        <span>Description: {record.description}</span>
-                    )}
+                    <div className="box-body-row-1">
+                        <span>{record.description ? `Description: ${record.description}` : ""}</span>
+                        <Trash2 
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                handleDelete(record);
+                            }}
+                        />
+                    </div>
                 </div>
             )}
         </div>

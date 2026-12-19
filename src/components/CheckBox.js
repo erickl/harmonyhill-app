@@ -6,24 +6,32 @@ export default function CheckBox({label, checked, onClick}) {
     const [checkedInternal, setChecked] = useState(checked);
     const [loading, setLoading] = useState(false);
 
-    const handleClick = async (state) => {
+    const handleClick = async () => {
         setLoading(true);
-        const result = await onClick(state);
-        setLoading(false);
-        return result !== false;
+        let result = false;
+        try {
+            result = await onClick(checkedInternal);
+        } finally {
+            setLoading(false);
+            return result !== false;
+        } 
     }
 
     const checkBox = (<>
         {loading ? (
-            <Spinner size={15} />
+            <div style={{padding:"0.5rem"}}>
+                <Spinner 
+                    style={{padding:"1.3rem"}}
+                    size={15} 
+                />
+            </div>
         ) : (    
             <Checkbox
                 checked={checkedInternal}
-                onChange={(e) => {
-                    setChecked(async (prev) => {
-                        const result = await handleClick(prev);
-                        return result ? !prev : prev;
-                    });
+                disabled={loading} // protect against using stale state while updating
+                onChange={async (e) => {
+                    const result = await handleClick();
+                    if(result) setChecked(!checkedInternal)
                 }}
             />
         )}
