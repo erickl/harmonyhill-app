@@ -44,7 +44,7 @@ export default function MealFormDish({ dish, formData, handleFormDataChange, cus
         handleFormDataChange({"dishes": newDishes});
     };
 
-    const handleEditOrder = (field, value) => {
+    const handleEditOrder = (changes) => {
         let newDishes = [...(formData.dishes || [])];
 
         let existingDishIndex = newDishes.findIndex((newDish) => {
@@ -55,21 +55,26 @@ export default function MealFormDish({ dish, formData, handleFormDataChange, cus
             existingDishIndex = newDishes.push(dish) - 1;
         }
 
-        if (field === "customerPrice") {
-            value = utils.cleanNumeric(value);
-        }
+        for(const field of Object.keys(changes)) {
+            let value = changes[field];
 
-        // If editing name (for custom dishes)
-        if (field === "name") {
-            if (utils.isEmpty(dish.name) && dish.quantity === 0) {
-                dish.quantity = 1;
+            if (field === "customerPrice") {
+                value = utils.cleanNumeric(value);
             }
-            if (utils.isEmpty(value)) {
-                dish.quantity = 0;
-            }
-        }
 
-        newDishes[existingDishIndex][field] = value;
+            // If editing name (for custom dishes)
+            if (field === "name") {
+                if (utils.isEmpty(dish.name) && dish.quantity === 0) {
+                    newDishes[existingDishIndex].quantity = 1;
+                }
+                if (utils.isEmpty(value)) {
+                    newDishes[existingDishIndex].quantity = 0;
+                }
+            }
+
+            newDishes[existingDishIndex][field] = value;
+        }
+        
         handleFormDataChange({"dishes": newDishes});
     };
 
