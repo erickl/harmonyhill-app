@@ -33,17 +33,15 @@ export default function IssueFlagButton({record, onSubmitInput}) {
     const flagText = isResolved ? "Report" : "Resolve";
 
     return (
-        <div className="main-style">
-            <div className="footer-icon">
-                <Flag 
-                    style={flagStyle}
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        handleClick();
-                    }}
-                />
-                <span>{flagText}</span>
-            </div>
+        <div className="issue-footer-icon">
+            <Flag 
+                style={flagStyle}
+                onClick={(e) => {
+                    e.stopPropagation();
+                    handleClick();
+                }}
+            />
+            <span>{flagText}</span>
         </div>
-    )
+    );
 }

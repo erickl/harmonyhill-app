@@ -1,10 +1,9 @@
-.main-style {
+.issue-main-style {
     display: flex;
-    flex-direction: row;
-    
+    flex-direction: column;
 };
 
-.footer-icon {
+.issue-footer-icon {
     cursor: pointer;
     align-items: center;
     display: flex;
@@ -12,12 +11,12 @@
     transition: color 0.2s ease, transform 0.2s ease;
 }
 
-.footer-icon:hover {
+.issue-footer-icon:hover {
   color: #007bff; /* or any accent color */
   transform: scale(1.05);
 }
 
-.footer-icon span {
+.issue-footer-icon span {
     font-size: 10px; 
     margin-top: 0rem;
 }
