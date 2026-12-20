@@ -103,21 +103,22 @@ export default function IncomeScreen({ customer, context }) {
         getCashFlow();
     };
 
-    const cardHeaderLeftBottom = (<>
-        {pettyCash && (
-            <span className="amounts-data">
-                Petty Cash: {utils.formatDisplayPrice(pettyCash, true)}
-            </span>
-        )}
-        {incomeSum && (
-            <span className="amounts-data">
-                Total (excl top ups): {utils.formatDisplayPrice(incomeSum, true)}
-            </span>
-        )}
-    </>);
-
-    const cardHeaderRight = (
+    const cardHeaderLeftBottom = (
         <div style={{display:"flex", flexDirection:"column"}}>
+            {pettyCash && (
+                <span className="amounts-data">
+                    Petty Cash: {utils.formatDisplayPrice(pettyCash, true)}
+                </span>
+            )}
+            {incomeSum && (
+                <span className="amounts-data">
+                    Total (excl top ups): {utils.formatDisplayPrice(incomeSum, true)}
+                </span>
+            )}
+        </div>
+    );
+
+    const cardHeaderRight = (<>
             {permissions.isAdmin && context.enableFilters && (<>
                 <Filter
                     onClick={() => onFilter(filterHeaders, onFilterValuesSubmit)}
@@ -132,7 +133,7 @@ export default function IncomeScreen({ customer, context }) {
                     +
                 </button>
             )}
-        </div>
+        </>
     );
 
     const cardHeaderOptionsMenu = (<>
