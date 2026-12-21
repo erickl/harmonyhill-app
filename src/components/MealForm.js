@@ -41,6 +41,21 @@ export default function MealForm({ context, selectedActivity, formData, handleFo
         handleFormDataChange({[fieldName]: name});
     }
 
+    const onReviewerSelect = (fieldName, reviewer) => {
+        let name = null;
+        if (!reviewer) return;
+
+        if (Array.isArray(reviewer) && reviewer.length > 0) {
+            name = reviewer[0];
+        } else if (utils.exists(reviewer, "name")) {
+            name = reviewer.name;
+        } else {
+            name = reviewer;
+        }
+
+        handleFormDataChange({[fieldName]: name, reviewedAt : null});
+    }
+
     const onGuestConfirmed = (checked) => {
         if (checked) {
             if (formData.status === "pending guest confirmation") {
@@ -302,7 +317,7 @@ export default function MealForm({ context, selectedActivity, formData, handleFo
                         label={"Select someone to review your input"}
                         name={"reviewer"}
                         options={reviewers}
-                        onSelect={onTeamMemberSelect}
+                        onSelect={onReviewerSelect}
                         maxSelect={1}
                     />
                 </div>

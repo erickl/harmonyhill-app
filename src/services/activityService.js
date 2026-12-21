@@ -41,9 +41,8 @@ export async function getActivityType(activity) {
 }
 
 export function getInitialActivityData(activityType) {
-    const reviewer = activityType?.category === "meal" || activityType?.internal === false ? '' : "-";
-    const reviewedAt = activityType?.category === "meal" || activityType?.internal === false ? null : "-jk"
-
+    
+   
     const activity = {
         category: activityType.category,
         subCategory: activityType.subCategory,
@@ -59,9 +58,6 @@ export function getInitialActivityData(activityType) {
         status: ActivityStatus.GuestConfirmed.name,
         statusCode: ActivityStatus.GuestConfirmed.code,
 
-        reviewer: reviewer,
-        reviewedAt: reviewedAt,
-
         isFree: false,
         assignedTo: null,
 
@@ -73,6 +69,14 @@ export function getInitialActivityData(activityType) {
         status: "guest confirmed",
         comments:'',
     };
+
+    if(!requiresPeerReview(activityType)) {;
+        activity.reviewer = "N/A";
+        activity.reviewedAt = "N/A";
+    } else {
+        activity.reviewer = null;
+        activity.reviewedAt = null;
+    }
 
     return activity;
 }
@@ -632,9 +636,20 @@ export async function peerReview(booking, activity, onError, writes = []) {
     return updateResult;
 }
 
-export function needsReview(changeRecord) {
+export function requiresPeerReview(activity) {
+   return activity.category === "meal" || activity.customerPrice !== 0 || activity.internal === false;
+}
+
+export function needsReview(activity, changeRecord) {
+    if(!requiresPeerReview(activity)) {
+        if(changeRecord?.customerPrice) {
+            return true;
+        }
+        return false;
+    }
+
     const requringReviewKeys = ["dishes", "customerPrice"];
-    for(const key in requringReviewKeys) {
+    for(const key of requringReviewKeys) {
         if(changeRecord[key]) {
             return true;
         }

@@ -74,7 +74,7 @@ const EditPurchaseScreen = ({ customer, activityToEdit, context, onSubmit }) => 
     }
 
     const recordChange = (change) => {
-        for(const [key, value] in change) {
+        for(const [key, value] of Object.entries(change)) {
             const oldVal = activityToEdit[key];
             if(utils.equals(value, oldVal) && utils.exists(changeRecord, key)) {
                 delete changeRecord[key];
@@ -93,15 +93,17 @@ const EditPurchaseScreen = ({ customer, activityToEdit, context, onSubmit }) => 
 
         const nextFormData = ({ ...formData, ...change });
 
-        recordChange(nextFormData);
+        recordChange(change);
 
+        // If the reviewer is editing, no need for a review by someone else
         if(user.name !== activityToEdit.reviewer) {
-            const needsReview = activityService.needsReview(changeRecord);
-            if(needsReview) {
-                //nextFormData.reviewer = null;
+            const needsReview = activityService.needsReview(formData, changeRecord);
+
+            // if the reviewer changed, force a new review
+            if(needsReview || nextFormData.reviewer !== activityToEdit.reviewer) {
+                if(nextFormData.reviewer === "N/A") nextFormData.reviewer = null;
                 nextFormData.reviewedAt = null;
             } else {
-                nextFormData.reviewer = activityToEdit.reviewer;
                 nextFormData.reviewedAt = activityToEdit.reviewedAt;
             }
         }
@@ -154,13 +156,19 @@ const EditPurchaseScreen = ({ customer, activityToEdit, context, onSubmit }) => 
             setActivityMenuItem(menuItem);
             setLoading(false);
             if (!menuItem) {
-                onError(`Can't find any information on the activity type '${activityToEdit.displayName}'`);
+                return onError(`Can't find any information on the activity type '${activityToEdit.displayName}'`);
+            }
+
+            // If there isn't a reviewer already, and it's not required, mark N/A
+            if(!activityService.requiresPeerReview(menuItem) && !utils.exists(formData, "reviewer")) {
+                handleFormDataChange({ reviewer: "N/A", reviewedAt: "N/A" });
+            } else {
+                // handleFormDataChange runs validation, if the above IF runs
+                validateFormData(formData);
             }
         };
 
         fetchActivityMenuItemData();
-
-        validateFormData(formData);
 
         // If both date and time are set (i.e. time not TBD), and start time is in the past:
         const isPast = (utils.isDate(formData.startingAt) && utils.isBeforeToday(formData.startingAt)) || (utils.isDate(formData.startingTime) && utils.isPast(formData.startingAt));

@@ -31,6 +31,21 @@ export default function ActivityForm({ context, selectedActivity, formData, hand
         handleFormDataChange({"needsProvider": checked});
     }
 
+    const onReviewerSelect = (fieldName, reviewer) => {
+        let name = null;
+        if (!reviewer) return;
+
+        if (Array.isArray(reviewer) && reviewer.length > 0) {
+            name = reviewer[0];
+        } else if (utils.exists(reviewer, "name")) {
+            name = reviewer.name;
+        } else {
+            name = reviewer;
+        }
+
+        handleFormDataChange({[fieldName]: name, reviewedAt : null});
+    }
+
     const onTeamMemberSelect = (fieldName, teamMember) => {
         let name = null;
         if (!teamMember) return;
@@ -220,14 +235,14 @@ export default function ActivityForm({ context, selectedActivity, formData, hand
                 maxSelect={1}
             />
 
-            {context.enableGuestOrderPeerReviews && formData.reviewedAt === null && (
+            {context.enableGuestOrderPeerReviews && (
                 <div className="purchase-form-group">
                     <MultipleChoiceList
                         current={formData.reviewer}
-                        label={"Select someone to review your input"}
+                        label={`Select someone to review your input${formData.reviewer === "N/A" ? " (optional)" : ""}`}
                         name={"reviewer"}
                         options={reviewers}
-                        onSelect={onTeamMemberSelect}
+                        onSelect={onReviewerSelect}
                         maxSelect={1}
                     />
                 </div>
