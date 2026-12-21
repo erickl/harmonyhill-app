@@ -742,7 +742,7 @@ export default function ActivityComponent({ inputCustomer, activity, onActivityC
                                         }}
                                     />
                                 </motion.div>
-                                <span>Count Minibar</span>
+                                <span>Minibar</span>
                             </div>
                         )}
 
@@ -760,7 +760,7 @@ export default function ActivityComponent({ inputCustomer, activity, onActivityC
                                         }}
                                     />
                                 </motion.div>
-                                <span>Count Minibar</span>
+                                <span>Minibar</span>
                             </div>
                         )}
 
@@ -786,7 +786,7 @@ export default function ActivityComponent({ inputCustomer, activity, onActivityC
                                         }}
                                     />
                                 </motion.div>
-                                <span>Minibar Refill</span>
+                                <span>Minibar</span>
                             </div>
                         )}
 

@@ -6,6 +6,7 @@
     align-items: center;        
     justify-content: center;    
     color: white;
+    border-top-left-radius: 12px;
     background-color: rgb(224, 123, 140);    
     padding: 0.8rem 0.25rem 0.8rem 0.25rem;           
 }

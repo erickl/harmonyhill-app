@@ -76,7 +76,7 @@ export default function PhotoUploadButton({ path, photos, instructions, onUpload
                                     }}
                                 />
                             </motion.div>
-                            <span>Take photo</span>
+                            <span>Photo</span>
                         </div>
                     )}
 
@@ -88,7 +88,7 @@ export default function PhotoUploadButton({ path, photos, instructions, onUpload
                                     onDisplayImages(photos_);
                                 }}
                             />
-                            <span>See photos</span>
+                            <span>Photos</span>
                         </div>
                     )}
 
