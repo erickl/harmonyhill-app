@@ -8,12 +8,13 @@ function RegistrationScreen({ onClose }) {
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [initials, setInitials] = useState('');
 
   const { onError } = useToast();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const success = await userService.signUp(username, email, "staff", password, onError);
+    const success = await userService.signUp(username, initials, email, "staff", password, onError);
     if (success) {
       onClose();
     }
@@ -43,6 +44,15 @@ function RegistrationScreen({ onClose }) {
             type="text"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+        </div>
+        <div>
+          <label>Initials:</label>
+          <input
+            type="text"
+            value={initials}
+            onChange={(e) => setInitials(e.target.value)}
             required
           />
         </div>

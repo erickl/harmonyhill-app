@@ -14,10 +14,8 @@ export function resetCache() {
     users = null;
 }
 
-export async function signUp(username, email, role, password, onError, writes = []) {
+export async function signUp(username, initials, email, role, password, onError, writes = []) {
     const commit = decideCommit(writes);
-
-    let addUserDataSuccess = false;
 
     try {
         const existingUsers = await userDao.get({email: email});
@@ -34,13 +32,18 @@ export async function signUp(username, email, role, password, onError, writes = 
 
         const userData = {
             name: username,
+            shortName: initials,
             email: email,
             role: role,
             lastLoginAt: null,
             approved: false,
         };
 
-        addUserDataSuccess = await userDao.add(user.uid, userData, onError, writes);
+        const addUserDataSuccess = await userDao.add(user.uid, userData, onError, writes);
+        if(addUserDataSuccess === false) return false;
+
+        const permissionsSuccess = await createPermissions(addUserDataSuccess, onError, writes);
+        if(permissionsSuccess === false) return false;
 
         if(commit) {
             if((await commitTx(writes, onError)) === false) {
@@ -265,4 +268,40 @@ export async function getUsers() {
 export async function isUserApproved(username) {
     const user = await getUser(username);
     return user && user.approved;
+}
+
+async function createPermissions(user, onError, writes = []) {
+    const defaultValue = false;
+
+    const newPermissions = {
+        "isAdmin" : defaultValue,
+        "isManager": defaultValue,
+
+        "bookings-r": true,
+        "bookings-u": defaultValue,
+        "bookings-c": defaultValue,
+        "bookings-d": defaultValue,
+
+        "activities-r": true,
+        "activities-u": defaultValue,
+        "activities-c": defaultValue,
+        "activities-d": defaultValue,
+
+        "expenses-r": defaultValue,
+        "expenses-u": defaultValue,
+        "expenses-c": defaultValue,
+        "expenses-d": defaultValue,
+
+        "incomes-r": defaultValue,
+        "incomes-u": defaultValue,
+        "incomes-c": defaultValue,
+        "incomes-d": defaultValue,
+
+        "inventory-r": true,
+        "inventory-u": defaultValue,
+
+        "incomes-transfers-r": defaultValue,  
+    };
+
+    return await userDao.addPermissions(user, newPermissions, onError, writes);
 }

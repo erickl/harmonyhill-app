@@ -29,6 +29,13 @@ export async function add(id, userData, onError, writes) {
     return await dao.add(['users'], id, userData, onError, writes);
 }
 
+export async function addPermissions(user, permissions, onError, writes) {
+    const shortName = user.shortName.toLowerCase();
+    const path = ['users', user.id, "permissions"];
+    const id = `permissions-${shortName}`;
+    return await dao.add(path, id, permissions, onError, writes);
+}
+
 export async function update(id, userData, onError, writes) {
     return await dao.update(['users'], id, userData, false, onError, writes);
 }
