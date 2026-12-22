@@ -366,6 +366,7 @@ export async function add(path, id, data, onError = null, writes = []) {
         const dataToReturn = utils.deepCopy(data_);
         utils.allToDateTime(dataToReturn);
         dataToReturn.id = id;
+        dataToReturn.ref = ref;
         return dataToReturn;
     } catch (e) {
         if(onError) onError(`Error adding document ${path}/${id}: ${e.message}`);
