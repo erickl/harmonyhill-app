@@ -21,7 +21,7 @@ export function subscribe(parent, setDocs, options, onError) {
 export async function add(parent, data, onError, writes = []) {
     const commit = decideCommit(writes);
 
-    const result = subTaskDao.add(parent, data, onError, writes);
+    const result = await subTaskDao.add(parent, data, onError, writes);
     if(result === false) return false;
 
     if (commit) {
