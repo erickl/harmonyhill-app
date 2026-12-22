@@ -60,6 +60,9 @@ export default function BookingForm({ booking, context }) {
                 result = await bookingService.update(booking.id, bookingData, onError);
             } else {
                 result = await bookingService.add(bookingData, onError);
+                if(context.enableSubTasks) {
+                    const addSubTasksResult = await bookingService.addSubTasks(result, onError);
+                }
             }
 
             if (result !== false) {

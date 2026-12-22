@@ -4,6 +4,7 @@ import * as userService from "./userService.js";
 import * as activityService from "./activityService.js";
 import * as mealService from "./mealService.js";
 import * as minibarService from "./minibarService.js";
+import * as subTaskService from "./subTaskService.js";
 import {commitTx, decideCommit} from "../daos/dao.js";
 
 /**
@@ -278,4 +279,27 @@ export function validate(data, onError, onWarning) {
     onError(null);
 
     return true;
+}
+
+export async function addSubTasks(booking, onError, writes = []) {
+    const commit = decideCommit(writes);
+
+    const subTasks = [{
+        title: "Ask for first dinner order",
+        description: "",
+        deadlineAt: booking.checkInAt.minus({days: 2}).startOf('day'),
+    }];
+
+    const result = [];
+
+    for(const subTask of subTasks) {
+        const subTaskResult = await subTaskService.add(booking, subTask, onError, writes);
+        if(subTaskResult === false) return false;
+        result.push(subTaskResult);
+    }
+    if(commit) {
+        if((await commitTx(writes, onError)) === false) return false;
+    }
+    
+    return result;
 }
