@@ -62,6 +62,14 @@ export function validate(data, onError) {
         if(utils.isEmpty(data.title)) {
             return onError(`Give it a title`);
         }
+
+        if(utils.isEmpty(data.deadlineAt)) {
+            return onError(`Set a deadline`);
+        }
+
+        if(utils.isEmpty(data.assignedTo)) {
+            return onError(`Assign it to a team member`);
+        }
     } catch(e) {
         onError(e);
         return true;

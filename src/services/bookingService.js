@@ -285,6 +285,10 @@ export async function addSubTasks(booking, onError, writes = []) {
     const commit = decideCommit(writes);
 
     const subTasks = [{
+        title: "Check if room balance is received",
+        description: "",
+        deadlineAt: booking.checkInAt.minus({days: 7}).startOf('day'),
+    }, {
         title: "Ask for first dinner order",
         description: "",
         deadlineAt: booking.checkInAt.minus({days: 2}).startOf('day'),

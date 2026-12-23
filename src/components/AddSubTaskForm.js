@@ -4,7 +4,9 @@ import MyDatePicker from './MyDatePicker.js';
 import ButtonsFooter from './ButtonsFooter.js';
 import { useToast } from '../context/ToastContext.js';
 import { useSuccessNotification } from '../context/SuccessContext.js';
+import {useUserPermissions} from "../context/UserPermissionsContext.js";
 import * as subTaskService from "../services/subTaskService.js";
+import MultipleChoiceList from './MultipleChoiceList.js';
 
 export default function AddSubTaskForm({context, record, parent, close}) {
     const [form, setForm] = useState({
@@ -12,12 +14,15 @@ export default function AddSubTaskForm({context, record, parent, close}) {
         description : record ? record.description : "",
         deadlineAt : record ? record.deadlineAt : null,
         deadlineTime : record ? record.deadlineTime : null,
+        assignedTo : record ? record.assignedTo : null,
     });
+
     const [validationError, setValidationError] = useState(null);
     const [readyToSubmit, setReadyToSubmit] = useState(false);
 
     const { onError } = useToast();
     const { onSuccess } = useSuccessNotification();
+    const { users } = useUserPermissions();
 
     const validateFormData = async (newForm) => {
         const validationResult = subTaskService.validate(newForm, setValidationError);
@@ -57,6 +62,13 @@ export default function AddSubTaskForm({context, record, parent, close}) {
         validateFormData(newForm);
     }
 
+    const teamMembers = users.reduce((m, teamMember) => {
+        m[teamMember.name] = teamMember;
+        return m;
+    }, {});
+
+    const teamMembersSorted = Object.keys(teamMembers).sort();
+
     return (
         <div>
             <TextInput 
@@ -81,6 +93,15 @@ export default function AddSubTaskForm({context, record, parent, close}) {
                 date={form.deadlineAt}
                 time={form.deadlineTime}
                 onChange={handleInput}
+            />
+
+            <MultipleChoiceList
+                name={"assignedTo"}
+                label={"Assign to team member"}
+                options={teamMembersSorted}
+                value={form.assignedTo}
+                onSelect={handleInput}
+                maxSelect={1}
             />
 
             {validationError && (
