@@ -7,6 +7,7 @@ import { useSuccessNotification } from '../context/SuccessContext.js';
 import {useUserPermissions} from "../context/UserPermissionsContext.js";
 import * as subTaskService from "../services/subTaskService.js";
 import MultipleChoiceList from './MultipleChoiceList.js';
+import * as utils from "../utils.js";
 
 export default function AddSubTaskForm({context, record, parent, close}) {
     const [form, setForm] = useState({
@@ -56,6 +57,21 @@ export default function AddSubTaskForm({context, record, parent, close}) {
         }
     };
 
+    const onTeamMemberSelect = (fieldName, teamMember) => {
+        let name = null;
+        if (!teamMember) return;
+
+        if (Array.isArray(teamMember) && teamMember.length > 0) {
+            name = teamMember[0];
+        } else if (utils.exists(teamMember, "name")) {
+            name = teamMember.name;
+        } else {
+            name = teamMember;
+        }
+
+        handleInput({[fieldName]: name});
+    }
+
     const handleInput = (input) => {
         const newForm = {...form, ...input};
         setForm(newForm);
@@ -99,13 +115,13 @@ export default function AddSubTaskForm({context, record, parent, close}) {
                 name={"assignedTo"}
                 label={"Assign to team member"}
                 options={teamMembersSorted}
-                value={form.assignedTo}
-                onSelect={handleInput}
+                current={form.assignedTo}
+                onSelect={onTeamMemberSelect}
                 maxSelect={1}
             />
 
             {validationError && (
-                <p>{validationError}</p>
+                <p>Next step: {validationError}</p>
             )}
 
             <ButtonsFooter
