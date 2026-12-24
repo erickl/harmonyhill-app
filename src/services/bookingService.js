@@ -7,6 +7,8 @@ import * as minibarService from "./minibarService.js";
 import * as subTaskService from "./subTaskService.js";
 import {commitTx, decideCommit} from "../daos/dao.js";
 
+
+
 /**
  * Get the collection which is updated live as updates come in from other users
  * @param {*} setDocs, the setter callback, in which to save the updating DB documents 
@@ -82,11 +84,16 @@ export function calculateNightsStayed(checkInAtInput, checkOutAtInput) {
     return diffInDays.days;
 }
 
-export async function add(bookingData, onError, writes = []) {
+export async function add(bookingData, enableSubTasks, onError, writes = []) {
     const commit = decideCommit(writes);
     const bookingObject = await mapBookingObject(bookingData);
     const result = await bookingDao.add(bookingObject, onError, writes);
     if(result === false) return false;
+
+    if(enableSubTasks) {
+        const addSubTasksResult = await addSubTasks(result, onError, writes);
+        if(addSubTasksResult === false) return false;
+    }
 
     if(commit) {
         if((await commitTx(writes, onError)) === false) return false;
@@ -97,13 +104,21 @@ export async function add(bookingData, onError, writes = []) {
 export async function update(bookingId, bookingUpdateData, onError, writes = []) {
     const commit = decideCommit(writes);
     
+    const oldBooking = await bookingDao.getOne(bookingId);
     const bookingUpdate = await mapBookingObject(bookingUpdateData);    
     const result = await bookingDao.update(bookingId, bookingUpdate, onError, writes);
     if(result === false) return false;
 
+    // Only when the check-in date moved, or any manually changed deadlines would be overwritten
+    if(oldBooking?.checkInAt && !oldBooking.checkInAt.startOf('day').equals(result.checkInAt.startOf('day'))) {
+        const updateSubTasksResult = await updateSubTaskDeadlines(result, onError, writes);
+        if(updateSubTasksResult === false) return false;
+    }
+
     if(commit) {
         if((await commitTx(writes, onError)) === false) return false;
     }
+
     return result;
 }
 
@@ -129,6 +144,13 @@ export async function remove(booking, onError, writes = []) {
         }
         
         if(deleteActivityResult === false) return false;
+    }
+
+    // Delete subtasks
+    const subTasks = await subTaskService.get(booking, {}, onError);
+    for(const subTask of subTasks) {
+        const deleteSubTaskResult = await subTaskService.remove(subTask, onError, writes);
+        if(deleteSubTaskResult === false) return false;
     }
 
     // NOTE: Each booking will have a start count, maybe refills and end count of the minibar
@@ -281,29 +303,63 @@ export function validate(data, onError, onWarning) {
     return true;
 }
 
+function getSubTaskDeadline(template, checkInAt) {
+    return checkInAt.minus({days: template.daysBeforeCheckIn}).startOf('day');
+}
+
+async function getAutoSubTask(booking, template, onError) {
+    const subTask = await subTaskService.getOne(booking, {key: template.key}, onError);
+    if(subTask) return subTask;
+
+    // todo: temporary, for sub tasks created before "key" existed. Remove once those bookings have passed
+    const subTasks = await subTaskService.get(booking, {}, onError);
+    return subTasks.find((s) => !s.key && s.title === template.title);
+}
+
 export async function addSubTasks(booking, onError, writes = []) {
     const commit = decideCommit(writes);
-
-    const subTasks = [{
-        title: "Check if room balance is received",
-        description: "",
-        deadlineAt: booking.checkInAt.minus({days: 7}).startOf('day'),
-    }, {
-        title: "Ask for first dinner order",
-        description: "",
-        deadlineAt: booking.checkInAt.minus({days: 2}).startOf('day'),
-    }];
-
     const result = [];
 
-    for(const subTask of subTasks) {
+    const getSubTaskTemplates = await subTaskService.getTemplates("settings-subtasks-bookings", onError);
+
+    for(const template of getSubTaskTemplates) {
+        const subTask = {
+            key: template.id,
+            title: template.title,
+            description: template.description,
+            deadlineAt: getSubTaskDeadline(template, booking.checkInAt),
+        };
         const subTaskResult = await subTaskService.add(booking, subTask, onError, writes);
         if(subTaskResult === false) return false;
         result.push(subTaskResult);
     }
+
     if(commit) {
         if((await commitTx(writes, onError)) === false) return false;
     }
     
+    return result;
+}
+
+export async function updateSubTaskDeadlines(booking, onError, writes = []) {
+    const commit = decideCommit(writes);
+    const result = [];
+
+    const getSubTaskTemplates = await subTaskService.getTemplates("settings-subtasks-bookings", onError);
+
+    for(const template of getSubTaskTemplates) {
+        const subTask = await getAutoSubTask(booking, template, onError);
+        if(!subTask) continue;
+
+        const deadlineAt = getSubTaskDeadline(template, booking.checkInAt);
+        const subTaskResult = await subTaskService.update(subTask, {deadlineAt}, onError, writes);
+        if(subTaskResult === false) return false;
+        result.push(subTaskResult);
+    }
+
+    if(commit) {
+        if((await commitTx(writes, onError)) === false) return false;
+    }
+
     return result;
 }

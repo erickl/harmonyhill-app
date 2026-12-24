@@ -50,19 +50,14 @@ export default function BookingForm({ booking, context }) {
     }
 
     const handleSubmit = async () => {
-        const bookingData = {
-            ...formData
-        };
+        const bookingData = { ...formData };
 
         try {
             let result = false;
             if (booking) {
                 result = await bookingService.update(booking.id, bookingData, onError);
             } else {
-                result = await bookingService.add(bookingData, onError);
-                if(context.enableSubTasks) {
-                    const addSubTasksResult = await bookingService.addSubTasks(result, onError);
-                }
+                result = await bookingService.add(bookingData, context.enableSubTasks, onError);
             }
 
             if (result !== false) {

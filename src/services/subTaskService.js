@@ -2,8 +2,12 @@ import * as subTaskDao from "../daos/subTaskDao.js";
 import * as utils from "../utils.js";
 import { commitTx, decideCommit } from "../daos/dao.js";
 
-export async function get(parent, onError) {
-    return await subTaskDao.get(parent, {}, onError);
+export async function getOne(parent, options, onError) {
+    return await subTaskDao.getOne(parent, options, onError);
+}
+
+export async function get(parent, options, onError) {
+    return await subTaskDao.get(parent, options, onError);
 }
 
 export async function getAll(onError) {
@@ -15,7 +19,7 @@ export function subscribeAll(setDocs, options, onError) {
 }
 
 export function subscribe(parent, setDocs, options, onError) {
-    return subTaskDao.subscribe(parent, setDocs, options,onError);
+    return subTaskDao.subscribe(parent, setDocs, options, onError);
 }
 
 export async function add(parent, data, onError, writes = []) {
@@ -75,4 +79,8 @@ export function validate(data, onError) {
         return true;
     }
     return true;
+}
+
+export async function getTemplates(key, onError) {
+    return await subTaskDao.getTemplates(key, onError);
 }

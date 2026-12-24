@@ -17,6 +17,14 @@ export async function get(parent, options, onError) {
     return subTasks;
 }
 
+export async function getOne(parent, options, onError) {
+    const path = dao.getPath(parent);
+    path.push(parent.id, dao.constant.SUB_TASKS);
+    const filters = createQuery(options);
+    const subTasks = await dao.get(path, filters, {}, -1, onError);
+    return subTasks && subTasks.length > 0 ? subTasks[0] : null;
+}
+
 export async function getAll(options, onError) {
     const filters = createQuery(options);
     return await dao.getSubCollections(dao.constant.SUB_TASKS, filters, {}, onError);
@@ -30,7 +38,7 @@ export function subscribeAll(setDocs, options, onError) {
 export async function add(parent, subTask, onError, writes) {
     const path = dao.getPath(parent);
     path.push(parent.id, dao.constant.SUB_TASKS);
-    const id = `${parent.id}-task-${Date.now()}`;
+    const id = `${parent.id}-task-${subTask.key ?? Date.now()}`;
     return await dao.add(path, id, subTask, onError, writes);
 }
 
@@ -47,6 +55,10 @@ export async function remove(subTask, onError, writes) {
 function createQuery(options) {
     const filters = [];
 
+    if(utils.exists(options, "key")) {
+        filters.push(where("key", "==", options.key));
+    }
+
     if(utils.exists(options, "date")) {
         const dateStart = options.date.startOf('day');
         const dateEnd = options.date.endOf('day');
@@ -55,4 +67,9 @@ function createQuery(options) {
     }
 
     return filters;
+}
+
+export async function getTemplates(key, onError) {
+    const path = `settings/settings-subtasks/${key}`;
+    return await dao.get(path, {}, {}, -1, onError);
 }
