@@ -12,10 +12,14 @@ import Spinner from './Spinner.js';
 import "./ActivitiesByDate.css";
 import { update } from '../daos/userDao.js';
 import * as todoService from "../services/todoService.js";
+import * as subTaskService from "../services/subTaskService.js";
+import { getType } from "../daos/dao.js";
+import SubTaskComponent from './SubTaskComponent.js';
 
-export default function ActivitiesByDate({ context, customer, filter, date, date1, date2, subscribe, includeTodos }) {
+export default function ActivitiesByDate({ context, customer, filter, date, date1, date2, subscribe, includeTodos, includeSubTasks }) {
     const [activities, setActivities] = useState([]);
     const [todos, setTodos] = useState([]);
+    const [subTasks, setSubTasks] = useState([]);
 
     const listSize = activities.length + todos.length;
     
@@ -224,15 +228,25 @@ export default function ActivitiesByDate({ context, customer, filter, date, date
                 }, filter, onError);
             }
 
+            let unsubscribeSubTasks = null;
+            if(includeSubTasks) {
+                unsubscribeSubTasks = subTaskService.subscribeAll((liveSubTasks) => {
+                    setLastUpdate(`${utils.to_HHmm()}`);
+                    setSubTasks(liveSubTasks);
+                    setLoading(false);
+                }, filter, onError);
+            }
+
             return () => {
                 if (unsubscribeActivities) unsubscribeActivities();
                 if (unsubscribeTodos) unsubscribeTodos();
+                if (unsubscribeSubTasks) unsubscribeSubTasks();
             }
         }
     }, [includeTodos]);
 
     const todosIncluded = includeTodos ? todos : [];
-    const tasks = [...(activities || []), ...(todosIncluded || [])]
+    const tasks = [...(activities || []), ...(todosIncluded || []), ...(subTasks || [])];
     const tasksSorted = tasks.sort((t1, t2) => {
         const date1 = utils.exists(t1, "startingAt") ? t1.startingAt : t1.deadlineAt;
         const date2 = utils.exists(t2, "startingAt") ? t2.startingAt : t2.deadlineAt;
@@ -281,17 +295,27 @@ export default function ActivitiesByDate({ context, customer, filter, date, date
                                         key={`activity-${task.id}`}
                                         inputCustomer={customer}
                                         activity={task}
-                                        onActivityChange={(newActivity) => onActivityChange(newActivity)}
+                                        onChange={(newActivity) => onActivityChange(newActivity)}
                                         context={context}
-                                        handleDeleteActivity={() => handleDeleteActivity(task)}
+                                        onDelete={() => handleDeleteActivity(task)}
                                     />;
                                 } else {
-                                    task_ = <TodoComponent
-                                        key={`todo-${task.id}`}
-                                        todo={task}
-                                        context={context}
-                                        handleDelete={() => handleDeleteTodo(task)}
-                                    />;
+                                    if(getType(task) === "todos") {
+                                         task_ = <TodoComponent
+                                            key={`todo-${task.id}`}
+                                            todo={task}
+                                            context={context}
+                                            onDelete={() => handleDeleteTodo(task)}
+                                        />;
+                                        
+                                    } else {
+                                       task_ = <SubTaskComponent
+                                            key={`subtask-${task.id}`}
+                                            record={task}
+                                            context={context}
+                                            onDelete={() => handleDeleteTodo(task)}
+                                        />;
+                                    }
                                 }
                                 return task_;
                             })}

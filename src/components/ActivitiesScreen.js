@@ -75,6 +75,7 @@ export default function ActivitiesScreen({ context }) {
                 context={context}
                 customer={null}
                 includeTodos={includeTodos}
+                includeSubTasks={context.enableSubTasks}
             />
         </div>
     );

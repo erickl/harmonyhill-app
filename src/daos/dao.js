@@ -461,6 +461,20 @@ export function getPath(record) {
     }
 }
 
+// Todo: this doesn't work for subTasks obviously... since the start of the path might be bookings
+export function getType(record) {
+    if(!record) return null;
+
+    try {
+        const path = record.ref.path;
+        let pathArray = path.split("/");
+        
+        return pathArray.length > 0 ? pathArray[0] : null;
+    } catch(e) {
+        return null;
+    }
+}
+
 export async function getParent(child) {
     const childDocRef = child.ref;
     if(!childDocRef) return null;

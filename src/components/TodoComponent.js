@@ -20,7 +20,7 @@ import Spinner from "./Spinner.js";
 import "./TodoComponent.css";
 import { motion } from "framer-motion";
 
-export default function TodoComponent({ todo, handleDelete, onCompleteFromParent, context }) {
+export default function TodoComponent({ todo, onDelete, onCompleteFromParent, context }) {
     const [expanded, setExpanded] = useState(false);
     const [loading, setLoading] = useState(false);
     const [steps, setSteps] = useState([]);
@@ -292,7 +292,7 @@ export default function TodoComponent({ todo, handleDelete, onCompleteFromParent
                                     <TodoComponent
                                         todo={step}
                                         onToggleFromParent={onToggleChild}
-                                        handleDelete={onTodoStepRemoved}
+                                        onDelete={onTodoStepRemoved}
                                         context={context}
                                     />
                                 </React.Fragment>
@@ -341,7 +341,7 @@ export default function TodoComponent({ todo, handleDelete, onCompleteFromParent
                                 <Trash2
                                     onClick={(e) => {
                                         e.stopPropagation();
-                                        handleDelete(todo);
+                                        onDelete(todo);
                                     }}
                                 />
                                 <p>Delete</p>

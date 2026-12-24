@@ -66,6 +66,14 @@ function createQuery(options) {
         filters.push(where("deadlineAt", "<=", utils.toFireStoreTime(dateEnd)));
     }
 
+    if(utils.exists(options, "after")) {
+        filters.push(where("deadlineAt", ">=", utils.toFireStoreTime(options.after)));
+    }
+
+    if(utils.exists(options, "before")) {
+        filters.push(where("deadlineAt", "<=", utils.toFireStoreTime(options.before)));
+    }
+
     return filters;
 }
 

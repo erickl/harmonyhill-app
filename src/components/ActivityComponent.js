@@ -29,7 +29,7 @@ import IssueFlagButton from './IssueFlagButton.js';
 import { Alert } from "../models/Alert.js";
 import { motion } from "framer-motion";
 
-export default function ActivityComponent({ inputCustomer, activity, onActivityChange, context, handleDeleteActivity }) {
+export default function ActivityComponent({ inputCustomer, activity, onChange, context, onDelete }) {
     const [customer, setCustomer] = useState(null);
     const [showCustomerInfo, setShowCustomerInfo] = useState(false);
     const [activityInfo, setActivityInfo] = useState(null);
@@ -118,7 +118,7 @@ export default function ActivityComponent({ inputCustomer, activity, onActivityC
                 ...(activity || {}),
                 ...result
             };
-            const updateActivityListResult = onActivityChange(updatedActivity);
+            const updateActivityListResult = onChange(updatedActivity);
             if (updateActivityListResult === false) return false;
 
             return onSuccess();
@@ -135,7 +135,7 @@ export default function ActivityComponent({ inputCustomer, activity, onActivityC
             if(updatedActivityResult === false) return false;
             
             calculateActivityStatus();
-            onActivityChange(updatedActivityResult);
+            onChange(updatedActivityResult);
             return onSuccess();
         });
     }
@@ -149,7 +149,7 @@ export default function ActivityComponent({ inputCustomer, activity, onActivityC
             ...result
         };
 
-        const updateActivityListResult = onActivityChange(updatedActivity);
+        const updateActivityListResult = onChange(updatedActivity);
         if (updateActivityListResult === false) return false;
 
         return onSuccess();
@@ -169,7 +169,7 @@ export default function ActivityComponent({ inputCustomer, activity, onActivityC
         const result = await minibarService.addOrEdit(activity, inventory, onError);
         if (result !== false) {
             if (result.minibarMeal) {
-                const updateActivityListResult = onActivityChange(result.minibarMeal);
+                const updateActivityListResult = onChange(result.minibarMeal);
                 if (updateActivityListResult === false) return false;
             }
             setMinibarCount(inventory.items);
@@ -643,7 +643,7 @@ export default function ActivityComponent({ inputCustomer, activity, onActivityC
                                         context.onNavigate("edit-customer-purchase", {
                                             customer: customer,
                                             activityToEdit: activity,
-                                            onSubmit: onActivityChange,
+                                            onSubmit: onChange,
                                         });
                                     }}
                                 />
@@ -656,7 +656,7 @@ export default function ActivityComponent({ inputCustomer, activity, onActivityC
                                 <Trash2
                                     onClick={(e) => {
                                         e.stopPropagation();
-                                        handleDeleteActivity();
+                                        onDelete();
                                     }}
                                 />
                                 <span>Delete</span>

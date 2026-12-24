@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import * as utils from "../utils.js";
 import ActivitiesByDate from './ActivitiesByDate.js';
 
-export default function ActivitiesList({ context, from, to, filter, customer, includeTodos }) {
+export default function ActivitiesList({ context, from, to, filter, customer, includeTodos, includeSubTasks }) {
     const todaysHeader = useRef(null);
     const dateRange = utils.getDateRange(from, to);
 
@@ -26,6 +26,7 @@ export default function ActivitiesList({ context, from, to, filter, customer, in
                             filter={filter}
                             date={date}
                             includeTodos={includeTodos}
+                            includeSubTasks={includeSubTasks}
                         />
                     </div>
                 );

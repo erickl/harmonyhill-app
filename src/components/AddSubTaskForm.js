@@ -15,6 +15,7 @@ export default function AddSubTaskForm({context, record, parent, close}) {
         description : record ? record.description : "",
         deadlineAt : record ? record.deadlineAt : null,
         deadlineTime : record ? record.deadlineTime : null,
+        duration : record ? record.duration : 0,
         assignedTo : record ? record.assignedTo : null,
     });
 
@@ -108,6 +109,14 @@ export default function AddSubTaskForm({context, record, parent, close}) {
                 label={"Deadline"}
                 date={form.deadlineAt}
                 time={form.deadlineTime}
+                onChange={handleInput}
+            />
+
+            <TextInput 
+                type={"number"}
+                name={"duration"}
+                label={"Duration (minutes)"}
+                value={form.duration}
                 onChange={handleInput}
             />
 

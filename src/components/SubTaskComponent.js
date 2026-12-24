@@ -9,12 +9,14 @@ import { Pencil, Trash2 } from 'lucide-react';
 import AddSubTaskForm from './AddSubTaskForm.js';
 import { useGenericModal } from '../context/GenericContext.js';
 import CheckBox from './CheckBox.js';
+import {getParent} from "../daos/dao.js";
 
-export default function SubTaskComponent({context, record, parent, handleDelete}) {
+export default function SubTaskComponent({context, record, parent, onDelete}) {
     const completedInitally = !utils.isEmpty(record.completedAt);
 
     const [completed, setCompleted] = useState(completedInitally);
     const [expanded, setExpanded] = useState(false);
+    const [parentInternal, setParentInternal] = useState(parent);
 
     const { user } = useUserPermissions();
     const { onError } = useToast();
@@ -28,6 +30,13 @@ export default function SubTaskComponent({context, record, parent, handleDelete}
         await utils.wait(2000);
         return await subTaskService.update(record, updateData, onError);
     }
+
+    useEffect(() => {
+        if(!parentInternal) {
+            const parent_ = getParent(record);
+            setParentInternal(parent_);
+        }
+    }, [parent]);
 
     return (
         <div className='box' onClick={() => setExpanded(prev => !prev)}>
@@ -44,21 +53,24 @@ export default function SubTaskComponent({context, record, parent, handleDelete}
                             {utils.to_ddMMM_HHmm(record.deadlineAt)}
                         </span>
                     )}
-                    <Pencil
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            onDisplayPopup(
-                                "Edit Task", 
-                                <AddSubTaskForm
-                                    context={context} 
-                                    record={record}
-                                    parent={parent} 
-                                    close={hidePopup}
-                                />, 
-                                false
-                            );
-                        }}
-                    />
+                    
+                    {parentInternal && (
+                        <Pencil
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                onDisplayPopup(
+                                    "Edit Task", 
+                                    <AddSubTaskForm
+                                        context={context} 
+                                        record={record}
+                                        parent={parentInternal} 
+                                        close={hidePopup}
+                                    />, 
+                                    false
+                                );
+                            }}
+                        />
+                    )}
                 </div>
 
             </div>
@@ -70,9 +82,12 @@ export default function SubTaskComponent({context, record, parent, handleDelete}
                         <Trash2 
                             onClick={(e) => {
                                 e.stopPropagation();
-                                handleDelete(record);
+                                onDelete(record);
                             }}
                         />
+                    </div>
+                    <div className="box-body-row-2">
+                        <span>{record.duration && record.duration > 0 ? `Duration: ${record.duration} minutes` : ""}</span>
                     </div>
                 </div>
             )}

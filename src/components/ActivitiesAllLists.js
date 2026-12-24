@@ -6,7 +6,7 @@ import ActivitiesByDate from './ActivitiesByDate.js';
 import * as userService from "../services/userService.js";
 import { useUserPermissions } from '../context/UserPermissionsContext.js';
 
-export default function ActivitiesAllLists({ context, customer, includeTodos }) {
+export default function ActivitiesAllLists({ context, customer, includeTodos, includeSubTasks }) {
     const [expandIssues, setExpandIssues] = useState(true);
     const [expandPrevious, setExpandPrevious] = useState(false);
     const [expandNextWeek, setExpandNextWeek] = useState(true);
@@ -60,10 +60,12 @@ export default function ActivitiesAllLists({ context, customer, includeTodos }) 
                     to={utils.today(-1).endOf('day')}
                     customer={customer}
                     includeTodos={includeTodos}
+                    includeSubTasks={includeSubTasks}
                 />
             )}
 
             {/* <div ref={scrollToRef}></div> */}
+            {/* Activities with issue flags */}
             <ActivitiesByDate 
                 context={context} 
                 customer={customer}
@@ -76,7 +78,6 @@ export default function ActivitiesAllLists({ context, customer, includeTodos }) 
             {/* Activities to be reviewed */}
             {context.enableGuestOrderPeerReviews && (
                 <ActivitiesByDate
-                    
                     context={context} 
                     customer={customer} 
                     subscribe={true}
@@ -91,7 +92,8 @@ export default function ActivitiesAllLists({ context, customer, includeTodos }) 
                 filter={{completed: false}}
                 subscribe={true}
                 date2={utils.today(-1)}
-                includeTodos={includeTodos} 
+                includeTodos={includeTodos}
+                includeSubTasks={includeSubTasks}
             />
 
             {customer && (
@@ -110,6 +112,8 @@ export default function ActivitiesAllLists({ context, customer, includeTodos }) 
                 date1={utils.today()}
                 date2={utils.today().endOf('day')}
                 includeTodos={includeTodos}
+                subscribe={true}
+                includeSubTasks={includeSubTasks}
             />
 
             {/* Activities without date (i.e unscheduled) */}
@@ -140,6 +144,7 @@ export default function ActivitiesAllLists({ context, customer, includeTodos }) 
                     to={utils.today(7)}
                     customer={customer}
                     includeTodos={includeTodos}
+                    includeSubTasks={includeSubTasks}
                 />
             )}
 
