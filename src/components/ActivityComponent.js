@@ -28,6 +28,7 @@ import * as issueService from "../services/issueService.js";
 import IssueFlagButton from './IssueFlagButton.js';
 import { Alert } from "../models/Alert.js";
 import { motion } from "framer-motion";
+import BookingComponent from "./BookingComponent.js";
 
 export default function ActivityComponent({ inputCustomer, activity, onChange, context, onDelete }) {
     const [customer, setCustomer] = useState(null);
@@ -392,7 +393,7 @@ export default function ActivityComponent({ inputCustomer, activity, onChange, c
                     <div className="activity-header-house" style={{ backgroundColor: houseColor }}>
                         {houseShortName}
                     </div>
-                    
+
                     <div className="activity-header-assignee">
                         <TaskAssigneeComponent
                             initialAssigneeName={activity.assignedTo}
@@ -624,10 +625,15 @@ export default function ActivityComponent({ inputCustomer, activity, onChange, c
                                 <UserRoundSearch 
                                     onClick={(e) => {
                                         e.stopPropagation();
-                                        context.onNavigate('customer-purchases', {
-                                            customer: customer,
-                                            context: context
-                                        });
+                                        onDisplayPopup(
+                                            "", 
+                                            <BookingComponent
+                                                context={context}
+                                                customer={customer}
+                                                expand={true}
+                                            />, 
+                                            false
+                                        );
                                     }} 
                                 />
                                 <span>Customer</span>

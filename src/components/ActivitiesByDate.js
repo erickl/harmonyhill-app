@@ -21,7 +21,7 @@ export default function ActivitiesByDate({ context, customer, filter, date, date
     const [todos, setTodos] = useState([]);
     const [subTasks, setSubTasks] = useState([]);
 
-    const listSize = activities.length + todos.length;
+    const listSize = activities.length + todos.length + subTasks.length;
     
     const today = utils.today();
 
@@ -132,8 +132,25 @@ export default function ActivitiesByDate({ context, customer, filter, date, date
                 // If there's a subscription, no need to manually adjust the state
                 if (doSubscribe) return;
 
-                const newTodos = todos.filter((t) => t.id !== t.id);
+                const newTodos = todos.filter((t) => t.id !== todo.id);
                 setTodos(newTodos);
+            }
+        });
+    };
+
+    const handleDeleteSubTask = async (subTask) => {
+        onConfirm(`Are you sure you want to delete this task?`, async () => {
+            if (!subTask || utils.isEmpty(subTask.id)) return;
+
+            const deleteResult = await subTaskService.remove(subTask, onError);
+
+            // Delete from the current GUI list
+            if (deleteResult !== false) {
+                // If there's a subscription, no need to manually adjust the state
+                if (doSubscribe) return;
+
+                const newSubTasks = subTasks.filter((t) => t.id !== subTask.id);
+                setSubTasks(newSubTasks);
             }
         });
     };
@@ -313,7 +330,8 @@ export default function ActivitiesByDate({ context, customer, filter, date, date
                                             key={`subtask-${task.id}`}
                                             record={task}
                                             context={context}
-                                            onDelete={() => handleDeleteTodo(task)}
+                                            onDelete={() => handleDeleteSubTask(task)}
+                                            showMoreInfo={true}
                                         />;
                                     }
                                 }

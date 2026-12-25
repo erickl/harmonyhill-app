@@ -21,6 +21,7 @@ import SideMenu from './components/SideMenu.js';
 import * as userService from './services/userService.js';
 import { auth } from "./firebase.js";
 import { useConfirmationModal } from './context/ConfirmationContext.js';
+import { useGenericModal } from './context/GenericContext.js';
 import './App.css';
 import AddPurchaseScreen from './components/AddPurchaseScreen.js';
 import EditPurchaseScreen from './components/EditPurchaseScreen.js';
@@ -42,6 +43,7 @@ function App() {
     const [visitedTabs, setVisitedTabs] = useState(new Set(['activities']));
 
     const { onConfirm } = useConfirmationModal();
+    const { hidePopup } = useGenericModal();
 
     const bottomNavTabs = ['customers', 'activities', 'expenses', 'incomes'];
 
@@ -49,6 +51,8 @@ function App() {
 
     // Push a new screen onto the stack
     const onNavigate = (screenName, screenData = {}) => {
+        // Close any open popup, otherwise it stays on top of the new screen
+        hidePopup();
         setHasUnsavedChanges(false);
         setHistory((prev) => [...prev, { name: screenName, data: screenData }]);
     };

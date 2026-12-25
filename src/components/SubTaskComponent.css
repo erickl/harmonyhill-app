@@ -28,6 +28,20 @@
     margin: -0.3rem 0;
 }
 
+.box-header-main {
+    min-width: 0; /* lets a long customer name be cut off instead of widening the row */
+}
+
+.box-header-parent {
+    margin-top: -0.5rem; /* the checkbox has built-in space below the title */
+    padding-left: 55px; /* lines up with the title, past the checkbox */
+    font-size: 0.8rem;
+    color: #666;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
 .box-header-end {
     margin-left: auto; /* keeps the checkbox and title next to the assignee */
     display: flex;

@@ -1,17 +1,17 @@
 import React, { createContext, useState, useContext } from "react";
 import * as utils from "../utils.js";
+import { XIcon } from 'lucide-react';
+import './GenericContext.css';
 
 const GenericContext = createContext();
 
 export function GenericProvider({ children }) {
     const [header, setHeader] = useState(null);
     const [data, setData] = useState(null);
-    const [hideOnClick, setHideOnClick] = useState(true);
 
-    const onDisplayPopup = (header, data, hideOnClick = true) => {
+    const onDisplayPopup = (header, data) => {
         setHeader(header);
         setData(data);
-        setHideOnClick(hideOnClick);
     }
     
     const hidePopup = () => {
@@ -23,12 +23,19 @@ export function GenericProvider({ children }) {
         <GenericContext.Provider value={{ onDisplayPopup, hidePopup }}>
             {children}
             {data && (
-                <div className="modal-overlay" onClick={() => {
-                    if(hideOnClick) hidePopup();
+                <div className="modal-overlay" onClick={(e) => {
+                    // Clicks outside the box close the popup
+                    if(e.target === e.currentTarget) hidePopup();
                 }}>
-                    <div className="modal-box">
-                        <h2>{header}</h2>
-                        <div style={{ textAlign: 'left' }}>
+                    <div className="modal-box generic-popup">
+                        <XIcon
+                            className="generic-popup-close"
+                            onClick={hidePopup}
+                        />
+                        <h2 className="generic-popup-header">
+                            {header}
+                        </h2>
+                        <div className="generic-popup-content">
                             {data}
                         </div>
                     </div>

@@ -14,7 +14,6 @@ export default function AddSubTaskButton({context, parent}) {
                 parent={parent} 
                 close={hidePopup}
             />, 
-            false
         );
     }
 

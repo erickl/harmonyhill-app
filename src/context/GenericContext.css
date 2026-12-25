@@ -1,0 +1,26 @@
+/* Only the content scrolls, so the close icon and header always stay in place */
+.modal-box.generic-popup {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.generic-popup-close {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    cursor: pointer;
+}
+
+.generic-popup-header {
+    flex-shrink: 0;
+    padding: 0 1rem; /* keeps long titles clear of the close icon */
+    text-align: center;
+}
+
+.generic-popup-content {
+    min-height: 0;
+    overflow-y: auto;
+    text-align: left;
+}

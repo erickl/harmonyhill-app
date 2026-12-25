@@ -2,6 +2,7 @@ import {useEffect, useState, useMemo} from 'react';
 import SubTaskComponent from './SubTaskComponent.js';
 import * as subTaskService from "../services/subTaskService.js";
 import { useToast } from '../context/ToastContext.js';
+import { useConfirmationModal } from '../context/ConfirmationContext.js';
 import { Plus } from 'lucide-react';
 import { uploadBytes } from 'firebase/storage';
 
@@ -9,10 +10,13 @@ export default function SubTaskList({context, parent}) {
     const [subTasks, setSubTasks] = useState([]);
 
     const {onError} = useToast();
+    const {onConfirm} = useConfirmationModal();
 
     const handleDelete = async(record) => {
-        const result = subTaskService.remove(record, onError);
-        return result !== false;
+        onConfirm("Are you sure you want to delete this task?", async () => {
+            const result = await subTaskService.remove(record, onError);
+            return result !== false;
+        });
     }
 
     useEffect(() => {
@@ -34,7 +38,7 @@ export default function SubTaskList({context, parent}) {
                         context={context}
                         record={subTask}
                         parent={parent}
-                        handleDelete={handleDelete}
+                        onDelete={handleDelete}
                     />
                 );
             })}

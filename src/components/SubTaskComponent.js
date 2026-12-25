@@ -11,8 +11,10 @@ import { useGenericModal } from '../context/GenericContext.js';
 import CheckBox from './CheckBox.js';
 import {getParent} from "../daos/dao.js";
 import TaskAssigneeComponent from './TaskAssigneeComponent.js';
+import {UserRoundSearch} from "lucide-react";
+import BookingComponent from './BookingComponent.js';
 
-export default function SubTaskComponent({context, record, parent, onDelete}) {
+export default function SubTaskComponent({context, record, parent, showMoreInfo, onDelete}) {
     const completedInitally = !utils.isEmpty(record.completedAt);
 
     const [completed, setCompleted] = useState(completedInitally);
@@ -34,8 +36,10 @@ export default function SubTaskComponent({context, record, parent, onDelete}) {
 
     useEffect(() => {
         if(!parentInternal) {
-            const parent_ = getParent(record);
-            setParentInternal(parent_);
+            (async() => {
+                const parent_ = await getParent(record);
+                setParentInternal(parent_);
+            })();
         }
     }, [parent]);
 
@@ -47,11 +51,18 @@ export default function SubTaskComponent({context, record, parent, onDelete}) {
                         initialAssigneeName={record.assignedTo}
                     />
                 </div>
-                <CheckBox
-                    label={record.title}
-                    checked={completed}
-                    onClick={handleClick}
-                />
+                <div className='box-header-main'>
+                    <CheckBox
+                        label={record.title}
+                        checked={completed}
+                        onClick={handleClick}
+                    />
+                    {showMoreInfo && !utils.isEmpty(parentInternal?.name) && (
+                        <div className='box-header-parent'>
+                            For: {parentInternal.name}
+                        </div>
+                    )}
+                </div>
 
                 <div className='box-header-end'>
                     {record.deadlineAt && (
@@ -72,7 +83,6 @@ export default function SubTaskComponent({context, record, parent, onDelete}) {
                                         parent={parentInternal} 
                                         close={hidePopup}
                                     />, 
-                                    false
                                 );
                             }}
                         />
@@ -95,6 +105,23 @@ export default function SubTaskComponent({context, record, parent, onDelete}) {
                     <div className="box-body-row-2">
                         <span>{record.duration && record.duration > 0 ? `Duration: ${record.duration} minutes` : ""}</span>
                     </div>
+
+                    {/* Todo: for now the only possible parent is a customer */}
+                    {showMoreInfo && parentInternal && (
+                        <UserRoundSearch 
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                onDisplayPopup(
+                                    "", 
+                                    <BookingComponent
+                                        context={context}
+                                        customer={parentInternal}
+                                        expand={true}
+                                    />, 
+                                );
+                            }} 
+                        />
+                    )}
                 </div>
             )}
         </div>

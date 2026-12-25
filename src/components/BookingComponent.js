@@ -10,8 +10,8 @@ import MetaInfo from './MetaInfo.js';
 import "./BookingComponent.css";
 import AddSubTaskButton from './AddSubTaskButton.js';
 
-export default function BookingComponent({ customer, handleDeleteBooking, context }) {
-    const [expanded, setExpanded] = useState(false);
+export default function BookingComponent({ customer, handleDeleteBooking, context, expand }) {
+    const [expanded, setExpanded] = useState(expand === true);
 
     const { permissions } = useUserPermissions();
     const { onError } = useToast();
@@ -116,7 +116,7 @@ export default function BookingComponent({ customer, handleDeleteBooking, contex
                             </div>
                         )}
 
-                        {permissions.canDeleteBookings && (
+                        {permissions.canDeleteBookings && handleDeleteBooking && (
                             <div className="booking-component-footer-icon">
                                 <Trash2
                                     onClick={(e) => {
