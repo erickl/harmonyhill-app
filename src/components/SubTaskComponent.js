@@ -10,6 +10,7 @@ import AddSubTaskForm from './AddSubTaskForm.js';
 import { useGenericModal } from '../context/GenericContext.js';
 import CheckBox from './CheckBox.js';
 import {getParent} from "../daos/dao.js";
+import TaskAssigneeComponent from './TaskAssigneeComponent.js';
 
 export default function SubTaskComponent({context, record, parent, onDelete}) {
     const completedInitally = !utils.isEmpty(record.completedAt);
@@ -41,6 +42,11 @@ export default function SubTaskComponent({context, record, parent, onDelete}) {
     return (
         <div className='box' onClick={() => setExpanded(prev => !prev)}>
             <div className='box-header'>
+                <div className='box-header-assignee'>
+                    <TaskAssigneeComponent 
+                        initialAssigneeName={record.assignedTo}
+                    />
+                </div>
                 <CheckBox
                     label={record.title}
                     checked={completed}
@@ -53,7 +59,7 @@ export default function SubTaskComponent({context, record, parent, onDelete}) {
                             {utils.to_ddMMM_HHmm(record.deadlineAt)}
                         </span>
                     )}
-                    
+
                     {parentInternal && (
                         <Pencil
                             onClick={(e) => {

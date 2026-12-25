@@ -1,11 +1,11 @@
 .task-assignee-box {
-    /* flex: 1 1 0px; */
-    min-height: 0;                   
+    /* Fills its parent, which decides size and shape (e.g. rounded corners) */
+    height: 100%;
+    box-sizing: border-box;
     display: flex; 
     flex-direction: row;          
     align-items: center;        
     justify-content: center;    
     color: white; 
     padding: 0.5rem;
-    border-bottom-left-radius: 12px;
 }

@@ -392,12 +392,14 @@ export default function ActivityComponent({ inputCustomer, activity, onChange, c
                     <div className="activity-header-house" style={{ backgroundColor: houseColor }}>
                         {houseShortName}
                     </div>
-
-                    <TaskAssigneeComponent
-                        initialAssigneeName={activity.assignedTo}
-                        initialAssigneeAccept={activity.assigneeAccept}
-                        initialHasChanged={activityHasChanged}
-                    />
+                    
+                    <div className="activity-header-assignee">
+                        <TaskAssigneeComponent
+                            initialAssigneeName={activity.assignedTo}
+                            initialAssigneeAccept={activity.assigneeAccept}
+                            initialHasChanged={activityHasChanged}
+                        />
+                    </div>
                 </div>
 
                 <div className='activity-header-left-2'>

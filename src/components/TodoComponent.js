@@ -193,11 +193,13 @@ export default function TodoComponent({ todo, onDelete, onCompleteFromParent, co
                     <div className="todo-header-top-left">
                         {"TODO"}
                     </div>
-                    <TaskAssigneeComponent
-                        initialAssigneeName={todo.assignedTo}
-                        initialAssigneeAccept={assigneeAccept}
-                        initialHasChanged={!utils.isEmpty(todo.changeDescription)}
-                    />
+                    <div className="activity-header-assignee">
+                        <TaskAssigneeComponent
+                            initialAssigneeName={todo.assignedTo}
+                            initialAssigneeAccept={assigneeAccept}
+                            initialHasChanged={!utils.isEmpty(todo.changeDescription)}
+                        />
+                    </div>
                 </div>
 
                 <div className="activity-header-time">
