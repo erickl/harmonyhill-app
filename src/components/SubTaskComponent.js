@@ -14,6 +14,7 @@ import TaskAssigneeComponent from './TaskAssigneeComponent.js';
 import {UserRoundSearch} from "lucide-react";
 import BookingComponent from './BookingComponent.js';
 import DurationIcon from './DurationIcon.js';
+import MetaInfo from './MetaInfo.js';
 
 export default function SubTaskComponent({context, record, parent, showMoreInfo, onDelete}) {
     const completedInitally = !utils.isEmpty(record.completedAt);
@@ -134,6 +135,7 @@ export default function SubTaskComponent({context, record, parent, showMoreInfo,
                             />
                         )}
                     </div>
+                    <MetaInfo document={record}/>
                 </div>
             )}
         </div>
