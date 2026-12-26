@@ -32,18 +32,23 @@ export default function TextInput({type, name, label, value, onChange}) {
 
     return (
         <div className="floating-label-input">
-            <input
-                id={name}
-                name={name}
-                type={baseType}
-                value={formattedValue}
-                onChange={onChangeInternal}
-                placeholder=" " 
-            />
-            <label 
-                htmlFor="name">
-                    {formattedLabel}
-            </label>
+            <div className="floating-label-field">
+                <input
+                    id={name}
+                    name={name}
+                    type={baseType}
+                    value={formattedValue}
+                    onChange={onChangeInternal}
+                    placeholder=" " 
+                />
+                <label 
+                    htmlFor={name}>
+                        {formattedLabel}
+                </label>
+                <fieldset aria-hidden="true">
+                    <legend><span>{formattedLabel}</span></legend>
+                </fieldset>
+            </div>
         </div>
     );
 }

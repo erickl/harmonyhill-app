@@ -3,11 +3,17 @@
     margin: 20px 0;
 }
 
+/* Wraps the input tightly, so the border gets the same size as the input */
+.floating-label-field {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+}
+
 .floating-label-input input {
     padding: 12px 8px;
     font-size: 16px;
-    border: 1px solid #aaa;
-    border-radius: 4px;
+    border: 1px solid transparent; /* the visible border is drawn by the fieldset */
     outline: none;
     background: none;
 }
@@ -29,7 +35,42 @@
     top: -8px;
     left: 6px;
     font-size: 12px;
-    background: rgb(247, 243, 243);
-    /* border: black solid 0.1rem; */
     padding: 0 4px;
+}
+
+/* The browser leaves a gap in a fieldset's border where its legend is,
+   so the label works on any background */
+.floating-label-input fieldset {
+    position: absolute;
+    top: -5px; /* half the legend height, puts the border at the input's edge */
+    right: 0;
+    bottom: 0;
+    left: 0;
+    min-width: 0;
+    margin: 0;
+    padding: 0 5px;
+    border: 1px solid #aaa;
+    border-radius: 4px;
+    pointer-events: none;
+}
+
+/* Invisible copy of the label, only sets the width of the gap */
+.floating-label-input legend {
+    height: 11px;
+    max-width: 0.01px;
+    padding: 0;
+    overflow: hidden;
+    visibility: hidden;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.floating-label-input legend span {
+    display: inline-block;
+    padding: 0 4px;
+}
+
+.floating-label-input input:focus ~ fieldset legend,
+.floating-label-input input:not(:placeholder-shown) ~ fieldset legend {
+    max-width: 100%;
 }
