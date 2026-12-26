@@ -3,6 +3,7 @@ import * as utils from "../utils.js";
 import {commitTx, decideCommit, getOne} from "../daos/dao.js";
 import {getOne as getActivity} from "./activityService.js";
 import {getOne as getBooking} from "./bookingService.js";
+import * as ActivityStatus from "../models/ActivityStatus.js";
 
 export async function get(filters, onError) {
     const logs = await logsDao.get(filters, onError);
@@ -139,4 +140,28 @@ export async function toArrays(filters, onProgress, onError) {
     onProgress(100);
     result.unshift(headers);
     return result;
+}
+
+export async function addStatusLog(record, newStatus, onError, writes) {
+    const commit = decideCommit(writes);
+
+    const statusInfo = ActivityStatus.instance(newStatus);
+
+    const statusLog = {
+        name: newStatus,
+        code: statusInfo ? statusInfo.code : -1,
+    };
+
+    const statusUpdateResult = await logsDao.addStatusLog(record, statusLog, onError, writes);
+    if (statusUpdateResult === false) return false;
+
+    if (commit) {
+        if ((await commitTx(writes, onError)) === false) return false;
+    }
+
+    return statusLog;
+}
+
+export async function getStatusLogs(record, onError) {
+    return await logsDao.getStatusLogs(record, onError);
 }

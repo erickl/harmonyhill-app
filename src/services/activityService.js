@@ -1,5 +1,6 @@
 import * as activityDao from '../daos/activityDao.js';
 import * as bookingService from './bookingService.js';
+import * as logsService from "./logsService.js";
 import * as utils from "../utils.js";
 import { getParent } from "../daos/dao.js";
 import { getMealDishes } from "./mealService.js";
@@ -41,8 +42,6 @@ export async function getActivityType(activity) {
 }
 
 export function getInitialActivityData(activityType) {
-    
-   
     const activity = {
         category: activityType.category,
         subCategory: activityType.subCategory,
@@ -278,34 +277,10 @@ export async function getProviders(category, subCategory) {
     return providers;
 }
 
-export async function getStatusLogs(booking, activity, onError) {
-    return await activityDao.getStatusLog(booking.id, activity.id, onError);
-}
-
-async function addStatusLog(booking, activity, newStatus, onError, writes) {
-    const commit = decideCommit(writes);
-
-    const statusInfo = ActivityStatus.instance(newStatus);
-
-    const statusLog = {
-        name: newStatus,
-        code: statusInfo ? statusInfo.code : -1,
-    };
-
-    const statusUpdateResult = await activityDao.addStatusLog(booking.id, activity.id, statusLog, onError, writes);
-    if (statusUpdateResult === false) return false;
-
-    if (commit) {
-        if ((await commitTx(writes, onError)) === false) return false;
-    }
-
-    return statusLog;
-}
-
 export async function setActivityStatus(booking, activity, newStatus, onError, writes = []) {
     const commit = decideCommit(writes);
 
-    const statusLog = await addStatusLog(booking, activity, newStatus, onError, writes);
+    const statusLog = await logsService.addStatusLog(activity, newStatus, onError, writes);
 
     const updatedData = { status: newStatus, statusCode: statusLog.code };
     const result = await update(booking, activity, updatedData, onError, writes);
@@ -342,7 +317,7 @@ export async function assignStaff(bookingId, activityId, userId, onError, writes
 export async function changeAssigneeStatus(accept, booking, activity, onError, writes = []) {
     const commit = decideCommit(writes);
 
-    const updateStatusResult = await addStatusLog(booking, activity, accept ? "staff confirmed" : "staff not confirmed", onError, writes);
+    const updateStatusResult = await logsService.addStatusLog(activity, accept ? "staff confirmed" : "staff not confirmed", onError, writes);
     if(updateStatusResult === false) return false;
 
     const dataUpdate = {
@@ -619,7 +594,7 @@ export function canPeerReview(activity, status) {
 export async function peerReview(booking, activity, onError, writes = []) {
     const commit = decideCommit(writes);
 
-    const updateStatusResult = await addStatusLog(booking, activity, "reviewed", onError, writes);
+    const updateStatusResult = await logsService.addStatusLog(activity, "reviewed", onError, writes);
     if(updateStatusResult === false) return false;
 
     const dataUpdate = {

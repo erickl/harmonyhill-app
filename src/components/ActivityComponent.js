@@ -4,6 +4,7 @@ import * as utils from "../utils.js";
 import * as mealService from "../services/mealService.js";
 import * as minibarService from "../services/minibarService.js";
 import * as inventoryService from "../services/inventoryService.js";
+import * as logsService from "../services/logsService.js";
 import "./ActivityComponent.css";
 import Spinner from './Spinner.js';
 import { getParent } from "../daos/dao.js";
@@ -272,7 +273,7 @@ export default function ActivityComponent({ inputCustomer, activity, onChange, c
     const displayStatusLogs = async () => {
         let statusLogs_ = statusLogs;
         if (utils.isEmpty(statusLogs_)) {
-            statusLogs_ = await activityService.getStatusLogs(customer, activity, onError);
+            statusLogs_ = await logsService.getStatusLogs(activity, onError);
             if (statusLogs_ === false) statusLogs_ = [];
         }
 
@@ -311,7 +312,7 @@ export default function ActivityComponent({ inputCustomer, activity, onChange, c
                 setDishes(dishes);
             }
 
-            const statusLogs = customer ? await activityService.getStatusLogs(customer, activity, onError) : false;
+            const statusLogs = customer ? await logsService.getStatusLogs(activity, onError) : false;
             if (statusLogs !== false) {
                 setStatusLogs(statusLogs);
             }
