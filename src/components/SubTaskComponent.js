@@ -13,6 +13,7 @@ import {getParent} from "../daos/dao.js";
 import TaskAssigneeComponent from './TaskAssigneeComponent.js';
 import {UserRoundSearch} from "lucide-react";
 import BookingComponent from './BookingComponent.js';
+import DurationIcon from './DurationIcon.js';
 
 export default function SubTaskComponent({context, record, parent, showMoreInfo, onDelete}) {
     const completedInitally = !utils.isEmpty(record.completedAt);
@@ -65,27 +66,11 @@ export default function SubTaskComponent({context, record, parent, showMoreInfo,
                 </div>
 
                 <div className='box-header-end'>
+                    <DurationIcon duration={record.duration}/>
                     {record.deadlineAt && (
                         <span>
-                            {utils.to_ddMMM_HHmm(record.deadlineAt)}
+                            {utils.to_ddMMM(record.deadlineAt)}
                         </span>
-                    )}
-
-                    {parentInternal && (
-                        <Pencil
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                onDisplayPopup(
-                                    "Edit Task", 
-                                    <AddSubTaskForm
-                                        context={context} 
-                                        record={record}
-                                        parent={parentInternal} 
-                                        close={hidePopup}
-                                    />, 
-                                );
-                            }}
-                        />
                     )}
                 </div>
 
@@ -95,33 +80,60 @@ export default function SubTaskComponent({context, record, parent, showMoreInfo,
                 <div className='box-body'>
                     <div className="box-body-row-1">
                         <span>{record.description ? `Description: ${record.description}` : ""}</span>
+                        
+                    </div>
+                    <div className="box-body-row-2">
+                        <span>{record.duration && record.duration > 0 ? `Duration: ${record.duration} minutes` : ""}</span>
+                    </div>
+                    {record.deadlineAt && (
+                        <div>
+                            <span>Deadline: {utils.to_ddMMM_HHmm(record.deadlineAt)}</span>
+                        </div>
+                    )}
+                    
+                    <div className="subtask-footer">
+                        {/* Todo: for now the only possible parent is a customer */}
+                        {showMoreInfo && parentInternal && (
+                            <UserRoundSearch 
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    onDisplayPopup(
+                                        "", 
+                                        <BookingComponent
+                                            context={context}
+                                            customer={parentInternal}
+                                            expand={true}
+                                        />, 
+                                    );
+                                }} 
+                            />
+                            
+                        )}
+
                         <Trash2 
                             onClick={(e) => {
                                 e.stopPropagation();
                                 onDelete(record);
                             }}
                         />
-                    </div>
-                    <div className="box-body-row-2">
-                        <span>{record.duration && record.duration > 0 ? `Duration: ${record.duration} minutes` : ""}</span>
-                    </div>
 
-                    {/* Todo: for now the only possible parent is a customer */}
-                    {showMoreInfo && parentInternal && (
-                        <UserRoundSearch 
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                onDisplayPopup(
-                                    "", 
-                                    <BookingComponent
-                                        context={context}
-                                        customer={parentInternal}
-                                        expand={true}
-                                    />, 
-                                );
-                            }} 
-                        />
-                    )}
+                        {parentInternal && (
+                            <Pencil
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    onDisplayPopup(
+                                        "Edit Task", 
+                                        <AddSubTaskForm
+                                            context={context} 
+                                            record={record}
+                                            parent={parentInternal} 
+                                            close={hidePopup}
+                                        />, 
+                                    );
+                                }}
+                            />
+                        )}
+                    </div>
                 </div>
             )}
         </div>

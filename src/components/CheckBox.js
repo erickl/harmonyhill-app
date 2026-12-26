@@ -40,13 +40,14 @@ export default function CheckBox({label, checked, onClick}) {
     return (
         <div style={{paddingLeft:"0.5rem"}}>
             <FormControlLabel
+                style={{marginRight:0}}
                 onClick={(e) => e.stopPropagation()}
                 // sx={{ display: 'flex', width: '100%', mt: 2 }}
                 control={checkBox}
                 // Don't want the label to be clickable, just the box
                 label={""}
             />
-            <span>
+            <span style={{paddingLeft:0}}>
                 {label}
             </span>
         </div>
