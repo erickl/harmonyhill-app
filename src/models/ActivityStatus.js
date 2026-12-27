@@ -40,6 +40,8 @@ class ActivityStatus {
                     break;
                 }
             }
+        } else if(value instanceof ActivityStatus) {
+           return value;
         }
 
         //this.message = utils.isEmpty(message) ? this.name : `${message}`;

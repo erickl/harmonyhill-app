@@ -1,6 +1,8 @@
 import * as subTaskDao from "../daos/subTaskDao.js";
 import * as utils from "../utils.js";
+import * as logsService from "./logsService.js"
 import { commitTx, decideCommit } from "../daos/dao.js";
+import * as ActivityStatus from "../models/ActivityStatus.js";
 
 export async function getOne(parent, options, onError) {
     return await subTaskDao.getOne(parent, options, onError);
@@ -37,6 +39,26 @@ export async function add(parent, data, onError, writes = []) {
     }
 
     return result;
+}
+
+export async function updateStatus(record, newState, onError, writes = []) {
+    const commit = decideCommit(writes);
+
+    const addStatusLogResult = await logsService.addStatusLog(record, newState ? "completed" : "good to go", onError, writes);
+    if(addStatusLogResult === false) return false;
+
+    const updateData = {
+        completedAt: newState ? utils.now() : null,
+    };
+
+    const updateResult = await update(record, updateData, onError, writes);
+    if(updateResult === false) return false;
+
+    if (commit) {
+        if ((await commitTx(writes, onError)) === false) return false;
+    }
+
+    return updateResult;
 }
 
 export async function update(record, data, onError, writes = []) {

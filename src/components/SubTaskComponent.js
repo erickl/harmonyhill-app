@@ -15,6 +15,7 @@ import {UserRoundSearch} from "lucide-react";
 import BookingComponent from './BookingComponent.js';
 import DurationIcon from './DurationIcon.js';
 import MetaInfo from './MetaInfo.js';
+import RecordStatusLogsComponent from './RecordStatusLogsComponent.js';
 
 export default function SubTaskComponent({context, record, parent, showMoreInfo, onDelete}) {
     const completedInitally = !utils.isEmpty(record.completedAt);
@@ -27,13 +28,8 @@ export default function SubTaskComponent({context, record, parent, showMoreInfo,
     const { onError } = useToast();
     const { onDisplayPopup, hidePopup } = useGenericModal();
 
-    const handleClick = async (state) => {
-        const updateData = {
-            completedAt: !state ? utils.now() : null,
-            completedBy: !state ? user.name : null
-        };
-        await utils.wait(2000);
-        return await subTaskService.update(record, updateData, onError);
+    const handleClick = async (currentState) => {
+        return await subTaskService.updateStatus(record, !currentState, onError);
     }
 
     useEffect(() => {
@@ -45,8 +41,12 @@ export default function SubTaskComponent({context, record, parent, showMoreInfo,
         }
     }, [parent]);
 
+    const handleExpand = async (current) => {
+        setExpanded(!current);
+    }
+
     return (
-        <div className='box' onClick={() => setExpanded(prev => !prev)}>
+        <div className='box' onClick={() => handleExpand(expanded)}>
             <div className='box-header'>
                 <div className='box-header-assignee'>
                     <TaskAssigneeComponent 
@@ -79,18 +79,15 @@ export default function SubTaskComponent({context, record, parent, showMoreInfo,
             
             {expanded && (
                 <div className='box-body'>
-                    <div className="box-body-row-1">
-                        <span>{record.description ? `Description: ${record.description}` : ""}</span>
-                        
-                    </div>
-                    <div className="box-body-row-2">
-                        <span>{record.duration && record.duration > 0 ? `Duration: ${record.duration} minutes` : ""}</span>
-                    </div>
-                    {record.deadlineAt && (
-                        <div>
-                            <span>Deadline: {utils.to_ddMMM_HHmm(record.deadlineAt)}</span>
-                        </div>
-                    )}
+                    <RecordStatusLogsComponent 
+                        record={record} 
+                        context={context}
+                        triggerReload={expanded}
+                    />
+
+                    {record.description && ( <span>Description: {record.description}</span>)}
+                    {record.duration && ( <span>Duration: {record.duration} minutes</span> )} 
+                    {record.deadlineAt && (<span>Deadline: {utils.to_ddMMM_HHmm(record.deadlineAt)}</span> )}
                     
                     <div className="subtask-footer">
                         {/* Todo: for now the only possible parent is a customer */}

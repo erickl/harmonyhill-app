@@ -63,6 +63,7 @@ export async function addStatusLog(record, status, onError, writes = []) {
 
 export async function getStatusLogs(record, onError) {
     const path = dao.getPath(record);
+    path.push(record.id, "statusLogs");
     const ordering = [orderBy("createdAt", "asc")];
     return await dao.get(path, [], ordering, -1, onError);
 }
