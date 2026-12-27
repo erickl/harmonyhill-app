@@ -146,7 +146,7 @@ export default function MealFormDish({ dish, formData, handleFormDataChange, cus
                         control={
                             <Checkbox
                                 checked={getDishData("isFree", false)}
-                                onChange={(e) => handleEditOrder("isFree", e.target.checked)}
+                                onChange={(e) => handleEditOrder({"isFree": e.target.checked})}
                             />
                         }
                         label="Free"
