@@ -20,20 +20,28 @@ export default function RecordStatusLogsComponent({record, context, triggerReloa
     }, [triggerReload])
 
     const displayStatusLogs = async () => {
-        let statusLogs_ = statusLogs;
-        if (utils.isEmpty(statusLogs_)) {
-            statusLogs_ = await logsService.getStatusLogs(record, onError);
-            if (statusLogs_ === false) statusLogs_ = [];
+        const statusLogsDom = await logsService.buildStatusLogsDom(statusLogs, record, onError);
+        onDisplayPopup("Status Logs", statusLogsDom);
+    }
+
+    // todo: this was in ActivityComponent.js
+    const getLastStatus = () => {
+        if (utils.isEmpty(statusLogs)) {
+            return null;
         }
 
-        const builtLogs = statusLogs_.map((log) => {
-            return <div>
-                {`${utils.capitalizeWords(log.name)}, ${log.createdBy}, ${utils.to_ddMMM_HHmm(log.createdAt)}`}
-            </div>
-        });
+        const lastStatus = statusLogs[statusLogs.length - 1];
+        if (lastStatus) {
+            const statusName = utils.capitalizeWords(lastStatus.name);
+            const statusDate = utils.to_HHmm(lastStatus.createdAt);
+            const updatedBy = utils.capitalizeWords(lastStatus.createdBy);
+            return `${statusName} ${statusDate} by ${updatedBy}`;
+        }
 
-        onDisplayPopup("Status Logs", builtLogs);
+        return null;
     }
+
+    const lastStatusMessage = getLastStatus();
 
     return (
         <div onClick={(e) => {
@@ -42,15 +50,15 @@ export default function RecordStatusLogsComponent({record, context, triggerReloa
         }}>
             {Array.isArray(statusLogs) && statusLogs.length > 0 ? (
                 <span>
-                    Status: {statusLogs[0].name}
+                    <strong>Status:</strong> {utils.capitalizeWords(statusLogs[0].name)}
                 </span>
             ) : Array.isArray(statusLogs) && statusLogs.length === 0 ? (
                 <span>
-                    Status: Good To Go
+                    <strong>Status:</strong> Good To Go
                 </span>
             ) : (
                 <span>
-                    Status: Loading...
+                    <strong>Status:</strong> Loading...
                 </span>
             )}
         </div>

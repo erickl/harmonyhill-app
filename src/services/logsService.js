@@ -165,3 +165,18 @@ export async function addStatusLog(record, newStatus, onError, writes) {
 export async function getStatusLogs(record, onError) {
     return await logsDao.getStatusLogs(record, onError);
 }
+
+export async function buildStatusLogsDom(statusLogs, record, onError) {
+    if (utils.isEmpty(statusLogs)) {
+        statusLogs = await getStatusLogs(record, onError);
+        if (statusLogs === false) statusLogs = [];
+    }
+
+    const builtLogs = statusLogs.map((log) => {
+        return <div>
+            {`${utils.capitalizeWords(log.name)}, ${log.createdBy}, ${utils.to_ddMMM_HHmm(log.createdAt)}`}
+        </div>
+    });
+
+    return builtLogs;
+}

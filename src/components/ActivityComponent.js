@@ -30,6 +30,7 @@ import IssueFlagButton from './IssueFlagButton.js';
 import { Alert } from "../models/Alert.js";
 import { motion } from "framer-motion";
 import BookingComponent from "./BookingComponent.js";
+import RecordStatusLogsComponent from './RecordStatusLogsComponent.js';
 
 export default function ActivityComponent({ inputCustomer, activity, onChange, context, onDelete }) {
     const [customer, setCustomer] = useState(null);
@@ -254,36 +255,9 @@ export default function ActivityComponent({ inputCustomer, activity, onChange, c
         setLoadingExpandedActivity(false);
     }
 
-    const getLastStatus = () => {
-        if (utils.isEmpty(statusLogs)) {
-            return null;
-        }
-
-        const lastStatus = statusLogs[statusLogs.length - 1];
-        if (lastStatus) {
-            const statusName = utils.capitalizeWords(lastStatus.name);
-            const statusDate = utils.to_HHmm(lastStatus.createdAt);
-            const updatedBy = utils.capitalizeWords(lastStatus.createdBy);
-            return `${statusName} ${statusDate} by ${updatedBy}`;
-        }
-
-        return null;
-    }
-
     const displayStatusLogs = async () => {
-        let statusLogs_ = statusLogs;
-        if (utils.isEmpty(statusLogs_)) {
-            statusLogs_ = await logsService.getStatusLogs(activity, onError);
-            if (statusLogs_ === false) statusLogs_ = [];
-        }
-
-        const builtLogs = statusLogs_.map((log) => {
-            return <div>
-                {`${utils.capitalizeWords(log.name)}, ${log.createdBy}, ${utils.to_ddMMM_HHmm(log.createdAt)}`}
-            </div>
-        });
-
-        onDisplayPopup("Status Logs", builtLogs);
+        const statusLogsDom = await logsService.buildStatusLogsDom(statusLogs, activity, onError);
+        onDisplayPopup("Status Logs", statusLogsDom);
     }
 
     const loadExpandedActivityInfo = async (isExpanded) => {
@@ -381,8 +355,6 @@ export default function ActivityComponent({ inputCustomer, activity, onChange, c
     }
 
     const activityHasChanged = !utils.isEmpty(activity.changeDescription);
-
-    const lastStatusMessage = getLastStatus();
 
     return (
         <div>
@@ -574,13 +546,11 @@ export default function ActivityComponent({ inputCustomer, activity, onChange, c
                         </p>
                     )}
 
-                    {!utils.isEmpty(lastStatusMessage) && (
-                        <p
-                            onClick={displayStatusLogs}
-                        >
-                            <span className="detail-label">Status: </span> {lastStatusMessage}
-                        </p>
-                    )}
+                    <RecordStatusLogsComponent
+                        record={activity}
+                        context={context}
+                        triggerReload={expanded}
+                    />
 
                     {showProvider && (<>
                         <p><span className="detail-label">Provider: </span> {activity.provider}</p>
