@@ -16,19 +16,17 @@ export default function ActivitiesList({ context, from, to, filter, customer, in
         <div className="card-content">
             {dateRange.map(date => {
                 return (
-                    <div
+                    <ActivitiesByDate
                         key={`activities-${date}`}
                         ref={utils.isToday(date) ? todaysHeader : null}
-                    >
-                        <ActivitiesByDate
-                            context={context}
-                            customer={customer}
-                            filter={filter}
-                            date={date}
-                            includeTodos={includeTodos}
-                            includeSubTasks={includeSubTasks}
-                        />
-                    </div>
+                        context={context}
+                        customer={customer}
+                        filter={filter}
+                        date={date}
+                        includeTodos={includeTodos}
+                        includeSubTasks={includeSubTasks}
+                        subscribe={true}
+                    />
                 );
             })}
         </div>
