@@ -47,3 +47,8 @@
     color: darkcyan;
     font-weight: 800;
 }
+
+.add-purchase-customer-details {
+    display: flex;
+    flex-direction: column;
+}

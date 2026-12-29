@@ -204,7 +204,14 @@ const EditPurchaseScreen = ({ customer, activityToEdit, context, onSubmit }) => 
                     <h3 className="card-title">
                         <span className="ml-2">Edit {activityToEdit.displayName} ({activityToEdit.startingAt_ddMMM})</span>
                     </h3>
-                    <h4>{customer.name}, in {utils.capitalizeWords(customer.house)}</h4>
+                    <div className="add-purchase-customer-details">
+                        <span>
+                            <strong>{customer.name}, in {utils.capitalizeWords(customer.house)}</strong>
+                        </span>
+                        <span>
+                            {utils.to_ddMMM(customer.checkInAt)} - {utils.to_ddMMM(customer.checkOutAt)}
+                        </span>
+                    </div>
                 </div>
                 <div className="card-content">
                     {/* Display meal purchase form */}
