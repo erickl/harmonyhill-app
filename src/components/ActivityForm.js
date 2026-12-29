@@ -200,7 +200,7 @@ export default function ActivityForm({ context, selectedActivity, formData, hand
                     sx={{ display: 'flex', width: '100%', mt: 0, mb: 2 }}
                     control={
                         <Checkbox
-                            checked={formData.needsProvider}
+                            checked={formData.needsProvider === true}
                             onChange={(e) => {
                                 onSetNeedsProviderChecked(e.target.checked)
                             }}
