@@ -597,7 +597,7 @@ export default function ActivityComponent({ inputCustomer, activity, onChange, c
                                     onClick={(e) => {
                                         e.stopPropagation();
                                         onDisplayPopup(
-                                            "", 
+                                            "Booking", 
                                             <BookingComponent
                                                 context={context}
                                                 customer={customer}

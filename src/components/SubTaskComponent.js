@@ -96,7 +96,7 @@ export default function SubTaskComponent({context, record, parent, showMoreInfo,
                                 onClick={(e) => {
                                     e.stopPropagation();
                                     onDisplayPopup(
-                                        "", 
+                                        "Booking", 
                                         <BookingComponent
                                             context={context}
                                             customer={parentInternal}
