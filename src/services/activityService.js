@@ -944,7 +944,7 @@ export function canCompleteActivity(activity, status, stillRequirePhotos, miniba
 
     const isGoodToGo = ActivityStatus.GoodToGo.equals(status);
     const isStarted = ActivityStatus.Started.equals(status);
-    const canStillStart = canStartActivity(status);
+    const canStillStart = canStartActivity(activity, status);
 
     // Cannot Complete 15 minutes before the activity is scheduled to start
     const now = utils.now();
