@@ -22,14 +22,17 @@ export default function SubTaskComponent({context, record, parent, showMoreInfo,
 
     const [completed, setCompleted] = useState(completedInitally);
     const [expanded, setExpanded] = useState(false);
+    const [triggerReload, setTriggerReload] = useState(0);
     const [parentInternal, setParentInternal] = useState(parent);
 
     const { user } = useUserPermissions();
     const { onError } = useToast();
     const { onDisplayPopup, hidePopup } = useGenericModal();
 
-    const handleClick = async (currentState) => {
-        return await subTaskService.updateStatus(record, !currentState, onError);
+    const handleCheckBoxClick = async (currentState) => {
+        const result = await subTaskService.updateStatus(record, !currentState, onError);
+        if(result !== false) setTriggerReload(triggerReload+1);
+        return result;
     }
 
     useEffect(() => {
@@ -42,6 +45,7 @@ export default function SubTaskComponent({context, record, parent, showMoreInfo,
     }, [parent]);
 
     const handleExpand = async (current) => {
+        if(!current) setTriggerReload(triggerReload+1);
         setExpanded(!current);
     }
 
@@ -57,7 +61,7 @@ export default function SubTaskComponent({context, record, parent, showMoreInfo,
                     <CheckBox
                         label={record.title}
                         checked={completed}
-                        onClick={handleClick}
+                        onClick={handleCheckBoxClick}
                     />
                     {showMoreInfo && !utils.isEmpty(parentInternal?.name) && (
                         <div className='box-header-parent'>
@@ -82,7 +86,7 @@ export default function SubTaskComponent({context, record, parent, showMoreInfo,
                     <RecordStatusLogsComponent 
                         record={record} 
                         context={context}
-                        triggerReload={expanded}
+                        triggerReload={triggerReload}
                     />
 
                     {record.description && ( <span>Description: {record.description}</span>)}

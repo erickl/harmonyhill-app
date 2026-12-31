@@ -12,10 +12,8 @@ export default function RecordStatusLogsComponent({record, context, triggerReloa
 
     useEffect(() => {
         (async() => {
-            if(triggerReload) {
-                const statusLogs_ = await logsService.getStatusLogs(record, onError);
-                setStatusLogs(statusLogs_);
-            }
+            const statusLogs_ = await logsService.getStatusLogs(record, onError);
+            setStatusLogs(statusLogs_);
         })();
     }, [triggerReload])
 
@@ -50,7 +48,7 @@ export default function RecordStatusLogsComponent({record, context, triggerReloa
         }}>
             {Array.isArray(statusLogs) && statusLogs.length > 0 ? (
                 <span>
-                    <strong>Status:</strong> {utils.capitalizeWords(statusLogs[0].name)}
+                    <strong>Status:</strong> {utils.capitalizeWords(lastStatusMessage)}
                 </span>
             ) : Array.isArray(statusLogs) && statusLogs.length === 0 ? (
                 <span>

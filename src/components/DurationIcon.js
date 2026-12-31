@@ -1,4 +1,5 @@
 import { Timer } from "lucide-react";
+import * as utils from "../utils.js";
 
 export default function DurationIcon({duration}) {
     return (
@@ -9,7 +10,7 @@ export default function DurationIcon({duration}) {
                 // Outline in the .box background color, so the text stands out from the icon
                 WebkitTextStroke:"6px #eeeded", paintOrder:"stroke fill"
             }}>
-                {duration}'
+                {duration !== 0 && !utils.isEmpty(duration) ? `${duration}'` : "?"}
             </span>
         </div>
     );
