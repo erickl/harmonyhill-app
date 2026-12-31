@@ -29,6 +29,7 @@ import CustomerPurchasesScreen from './components/CustomerPurchasesScreen.js';
 import TodoScreen from './components/TodoScreen.js';
 import AddTodoScreen from './components/AddTodoScreen.js';
 import ActivitySelector from './components/ActivitySelector.js';
+import AddActivityScreen from './components/AddActivityScreen.js';
 import NotificationsMenu from './components/NotificationsMenu.js';
 
 //import * as migrationService from './services/dataMigrationService.js';
@@ -136,6 +137,7 @@ function App() {
         'todo-list': TodoScreen,
         'add-todo': AddTodoScreen,
         'add-activity': ActivitySelector,
+        'add-selected-activity': AddActivityScreen,
     };
 
     const ScreenToDisplay = SCREENS[currentScreen.name];

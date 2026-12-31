@@ -20,8 +20,10 @@ export default function AdminScreen({ context }) {
 
     useEffect(() => {
         const getTestCustomer = async () => {
-            const thisTestCustomer = await bookingService.getOne("250916-hh-Diana-Fehling");
-            setTestCustomer(thisTestCustomer);
+            //const thisTestCustomer = await bookingService.getOne("250916-hh-Diana-Fehling");
+            const customers = await bookingService.get();
+            
+            setTestCustomer(customers[0]);
         }
         getTestCustomer();
     }, []);
@@ -48,7 +50,7 @@ export default function AdminScreen({ context }) {
             )}
 
             <button onClick={(e) => {
-                context.onNavigate('add-activity');
+                context.onNavigate('add-activity', {booking: testCustomer});
             }}>
                 Test new activity selector
             </button>

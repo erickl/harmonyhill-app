@@ -3,8 +3,9 @@ import { useEffect, useState } from "react";
 import { ForkKnife, CarFront, BrushCleaning, Flower } from "lucide-react";
 import * as activityService from "../services/activityService.js";
 import * as utils from "../utils.js";
+import AddActivityScreen from "./AddActivityScreen.js";
 
-export default function ActivitySelector({context}) {
+export default function ActivitySelector({context, booking}) {
     const iconSize = 60;
 
     const [category, setCategory] = useState(null);
@@ -27,6 +28,22 @@ export default function ActivitySelector({context}) {
         ];
         setSubCategories(subCategories_);
     }, [category]);
+
+    const handleActivitySelect = (subCategory) => {
+        const selectedActivities = activityTypes.filter(
+            (type) => type.category === category && type.subCategory === subCategory
+        );
+
+        if(selectedActivities.length === 0) return;
+
+        const selectedACtivity = selectedActivities[0];
+        
+        context.onNavigate('add-selected-activity', {
+            context:context, 
+            booking: booking, 
+            activity : selectedACtivity,
+        });
+    }
 
     return (
         <div className="fullscreen">
@@ -80,7 +97,11 @@ export default function ActivitySelector({context}) {
                 <div className="category-grid">
                     {subCategories.map((subCategory, i) => {
                         return (
-                            <span>{subCategory}</span>
+                            <div onClick={(e) => {
+                                handleActivitySelect(subCategory);
+                            }}>
+                                {subCategory}
+                            </div>
                         );
                     })}
                 </div>
