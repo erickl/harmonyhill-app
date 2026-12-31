@@ -46,6 +46,12 @@ export default function AdminScreen({ context }) {
             {loading && (
                 <Spinner />
             )}
+
+            <button onClick={(e) => {
+                context.onNavigate('add-activity');
+            }}>
+                Test new activity selector
+            </button>
         </div>
     );
 }
