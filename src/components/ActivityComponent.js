@@ -9,7 +9,7 @@ import "./ActivityComponent.css";
 import Spinner from './Spinner.js';
 import { getParent } from "../daos/dao.js";
 import * as userService from "../services/userService.js";
-import { Pencil, Trash2, Candy, UserCheck, UserRoundSearch, ForkKnife, Car, SquareActivity } from 'lucide-react';
+import { Pencil, Trash2, Candy, UserCheck, UserRoundSearch, ForkKnife, Car, SquareActivity, BrushCleaning, Flower } from 'lucide-react';
 import DishesSummaryComponent from './DishesSummaryComponent.js';
 import StatusCircle from './StatusCircle.js';
 import StatusAwaitingReviewIcon from "./StatusAwaitingReviewIcon.js";
@@ -382,6 +382,10 @@ export default function ActivityComponent({ inputCustomer, activity, onChange, c
                             <ForkKnife />
                         ) : activity.category === "transport" ? (
                            <Car size={35} />
+                        ) : activity.category === "service" ? (
+                           <BrushCleaning size={30} />
+                        ) : activity.category === "massage" ? (
+                           <Flower size={30} />
                         ) : ( 
                             <SquareActivity /> 
                         )}
