@@ -4,6 +4,25 @@ import { makeAdapter } from "../../functions/db-adapter.js";
 export default class ActivityType {
     static COLLECTION = "activityTypes";
 
+    // transport-amed: bigger car for 6 (900k is a made-up price)
+    static newModelFromClaude = {
+        category: "transport",
+        subCategory: "transport-amed",
+        askParticipants: true,
+        maxParticipants: { "harmony hill": 6, "the jungle nook": 2 },
+        customerPrices: [
+            { upTo: 5, price: 750000 },
+            { upTo: 6, price: 900000 },
+        ],
+        providerPrices: {},
+
+        // batur-jeep-tour: replaces 6 documents
+        customerPrices: [{ upTo: 1, price: 1300000 }, { upTo: 2, price: 2000000 }, /* ... */],
+        providerPrices: {
+            pineh: [{ upTo: 2, price: 1100000 }, { upTo: 4, price: 1700000 }, { upTo: 6, price: 2800000 }],
+        }
+    }
+
     static newModel = {
         description: "",
         instructions: "",

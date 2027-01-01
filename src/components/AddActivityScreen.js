@@ -52,6 +52,7 @@ export default function AddActivityScreen({context, booking, activity}) {
     return (
         <div className="fullscreen">
             <CardHeader
+                context={context}
                 title={"Add Activity"}
             />
 
@@ -59,7 +60,7 @@ export default function AddActivityScreen({context, booking, activity}) {
                 <TextInput
                     type="text"
                     name="title"
-                    label="formData"
+                    label="Title"
                     value={formData.displayName}
                     onChange={handleChange}
                 />

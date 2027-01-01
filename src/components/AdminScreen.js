@@ -40,6 +40,7 @@ export default function AdminScreen({ context }) {
     return (
         <div  className="fullscreen">
             <CardHeader 
+                context={context}
                 title={"Admin"}
             />
             <button onClick={handleCloseMonth}>
