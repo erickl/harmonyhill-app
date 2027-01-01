@@ -11,7 +11,7 @@ import ConfirmModal from "./ConfirmModal.js";
 import { FileUp, Trash2 } from 'lucide-react';
 import CardHeader from './CardHeader.js';
 
-export default function ChangeLogsComponent({ }) {
+export default function ChangeLogsComponent({ context }) {
     const [loading, setLoading] = useState(true);
     const [loadingExpanded, setLoadingExpanded] = useState({});
 
@@ -89,6 +89,7 @@ export default function ChangeLogsComponent({ }) {
     return (
         <div className="fullscreen">
             <CardHeader
+                context={context}
                 title={"Change Logs"}
                 optionsMenu={cardHeaderOptionsMenu}
             />

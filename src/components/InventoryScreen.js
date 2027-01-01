@@ -44,6 +44,7 @@ export default function InventoryScreen({ context }) {
     return (
         <div className="fullscreen">
             <CardHeader
+                context={context}
                 title={"Inventory"}
                 layoutRight={cardHeaderRight}
             />

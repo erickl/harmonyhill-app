@@ -9,6 +9,11 @@
     /* border-bottom: 1px solid #ddd; */
 }
 
+.back-button {
+    font-size: 2rem; 
+    cursor:pointer;
+}
+
 .card-header-options-menu {
     position: fixed;
     top: 6rem;

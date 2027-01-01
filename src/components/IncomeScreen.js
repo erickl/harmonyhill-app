@@ -145,6 +145,7 @@ export default function IncomeScreen({ customer, context }) {
     return (
         <div className="fullscreen">
             <CardHeader 
+                context={context}
                 title={"Incomes"}
                 layoutLeftBottom={cardHeaderLeftBottom}
                 layoutRight={cardHeaderRight}

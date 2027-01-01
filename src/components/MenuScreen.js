@@ -37,6 +37,7 @@ export default function MenuScreen({ context }) {
     return (
         <div className="fullscreen">
             <CardHeader
+                context={context}
                 title={"Food Menu"}
             />
             

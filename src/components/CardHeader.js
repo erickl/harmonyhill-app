@@ -6,7 +6,7 @@ import { useUserPermissions } from "../context/UserPermissionsContext.js";
 import NotificationButton from './NotificationButton.js';
 import { createPortal } from 'react-dom';
 
-export default function CardHeader({title, layoutLeftBottom, layoutRight, optionsMenu}) {
+export default function CardHeader({context, title, layoutLeftBottom, layoutRight, optionsMenu}) {
     const [optionsMenuOpen, setOptionsMenuOpen] = useState(false);
 
     const { permissions } = useUserPermissions();
@@ -15,6 +15,15 @@ export default function CardHeader({title, layoutLeftBottom, layoutRight, option
         <div className="card-header">
             <div className='card-header-left'>
                 <VeganHamburgerButton />
+
+                {context.canGoBack && (
+                    <div className='back-button'
+                        onClick={() => context.onClose()}
+                    >
+                        {"<"}
+                    </div>
+                )}
+                
                 <div className='card-header-title'>
                     <h2 className="card-title">
                         {title}
@@ -27,9 +36,6 @@ export default function CardHeader({title, layoutLeftBottom, layoutRight, option
                 </div>
             </div>
 
-            
-
-            
             <div className="card-header-right">
                 
                 {layoutRight && (<>

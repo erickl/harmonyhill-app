@@ -83,6 +83,7 @@ export default function CustomersScreen({ context }) {
     return (
         <div className="fullscreen">
             <CardHeader
+                context={context}
                 title={"Customers"}
                 layoutRight={cardHeaderRight}
             />

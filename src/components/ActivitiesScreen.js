@@ -66,6 +66,7 @@ export default function ActivitiesScreen({ context }) {
     return (
         <div className="fullscreen">
             <CardHeader
+                context={context}
                 title={"Activities"}
                 layoutLeftBottom={cardHeaderLeftBottom}
                 optionsMenu={optionsMenu}

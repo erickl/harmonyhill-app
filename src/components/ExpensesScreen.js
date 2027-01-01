@@ -156,6 +156,7 @@ export default function ExpensesScreen({ context }) {
     return (
         <div className="fullscreen">
             <CardHeader
+                context={context}
                 title={"Expenses"}
                 layoutLeftBottom={cardHeaderLeftBottom}
                 optionsMenu={cardHeaderOptionsMenu}

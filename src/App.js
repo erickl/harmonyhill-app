@@ -60,9 +60,19 @@ function App() {
 
     // Pop the top screen off to go back
     const onClose = () => {
-        setHasUnsavedChanges(false);
-        if (history.length > 1) {
-            setHistory((prev) => prev.slice(0, -1));
+        const closeScreen = () => {
+            setHasUnsavedChanges(false);
+            if (history.length > 1) {
+                setHistory((prev) => prev.slice(0, -1));
+            }
+        };
+
+        if(hasUnsavedChanges) {
+            onConfirm(`You have unsaved changes. Are you sure you want to close?`, () => {
+                closeScreen();
+            });
+        } else {
+            closeScreen();
         }
     };
 
@@ -146,6 +156,7 @@ function App() {
     const context = {
         onNavigate: onNavigate,
         onClose: onClose,
+        canGoBack: history.length > 1,
         setHasUnsavedChanges: setHasUnsavedChanges,
         enableRecordIssues: true,
         enableFilters: true,
